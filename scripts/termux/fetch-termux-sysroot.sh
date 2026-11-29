@@ -44,7 +44,19 @@ for package in "${packages[@]}"; do
   deb="$work/$(basename "$filename")"
   curl -fsSL "https://packages-cf.termux.dev/apt/termux-main/$filename" -o "$deb" 2>/dev/null ||
     curl -fsSL "https://packages-cf.termux.dev/apt/termux-x11/$filename" -o "$deb"
-  dpkg-deb -x "$deb" "$dest"
+  # Termux debs store absolute paths under /data/data/com.termux/files/usr,
+  # so unpack to a scratch root and copy the payload into the requested prefix.
+  rm -rf "$work/unpack"
+  mkdir -p "$work/unpack"
+  dpkg-deb -x "$deb" "$work/unpack"
+  cp -a "$work/unpack/data/data/com.termux/files/usr/." "$dest/"
+done
+
+for library in libX11.so libxcb.so libxkbcommon.so libwayland-client.so; do
+  if [ ! -e "$dest/lib/$library" ]; then
+    echo "error: $library missing from $dest/lib" >&2
+    exit 1
+  fi
 done
 
 echo "Termux sysroot ready at $dest"
