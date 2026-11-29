@@ -643,17 +643,19 @@ index 1188723..1b66c5b 100644
      use futures::StreamExt as _;
  
 diff --git a/crates/gpui_linux/src/linux/x11/clipboard.rs b/crates/gpui_linux/src/linux/x11/clipboard.rs
-index 6a79c04..b848171 100644
+index 6a79c04..8f1a65c 100644
 --- a/crates/gpui_linux/src/linux/x11/clipboard.rs
 +++ b/crates/gpui_linux/src/linux/x11/clipboard.rs
-@@ -144,13 +144,39 @@ struct Inner {
+@@ -144,13 +144,47 @@ struct Inner {
      serve_stopped: AtomicBool,
  }
  
 +/// Termux keeps its X11 socket under `$PREFIX/tmp`, which x11rb's own
 +/// DISPLAY parsing does not know about.
 +#[cfg(target_os = "android")]
-+fn termux_x11_stream(display: Option<&str>) -> Option<(std::os::unix::net::UnixStream, usize)> {
++fn termux_x11_stream(
++    display: Option<&str>,
++) -> Option<(x11rb::rust_connection::DefaultStream, usize)> {
 +    let display = display
 +        .map(str::to_owned)
 +        .or_else(|| std::env::var("DISPLAY").ok())?;
@@ -665,9 +667,9 @@ index 6a79c04..b848171 100644
 +    let prefix = std::env::var("PREFIX")
 +        .unwrap_or_else(|_| "/data/data/com.termux/files/usr".to_owned());
 +    let path = format!("{prefix}/tmp/.X11-unix/X{number}");
-+    std::os::unix::net::UnixStream::connect(path)
-+        .ok()
-+        .map(|stream| (stream, screen))
++    let stream = std::os::unix::net::UnixStream::connect(path).ok()?;
++    let (stream, _) = x11rb::rust_connection::DefaultStream::from_unix_stream(stream).ok()?;
++    Some((stream, screen))
 +}
 +
  impl XContext {
@@ -675,16 +677,21 @@ index 6a79c04..b848171 100644
          // create a new connection to an X11 server
 -        let (conn, screen_num): (RustConnection, _) =
 -            RustConnection::connect(display).map_err(|_| {
--                Error::unknown("X11 server connection timed out because it was unreachable")
--            })?;
 +        #[cfg(target_os = "android")]
-+        let connection = match termux_x11_stream(display) {
-+            Some((stream, screen)) => RustConnection::connect_to_stream(stream, screen),
-+            None => RustConnection::connect(display),
++        let (conn, screen_num): (RustConnection, _) = match termux_x11_stream(display) {
++            Some((stream, screen)) => (
++                RustConnection::connect_to_stream(stream, screen).map_err(|_| {
++                    Error::unknown("X11 server connection timed out because it was unreachable")
++                })?,
++                screen,
++            ),
++            None => RustConnection::connect(display).map_err(|_| {
+                 Error::unknown("X11 server connection timed out because it was unreachable")
+-            })?;
++            })?,
 +        };
 +        #[cfg(not(target_os = "android"))]
-+        let connection = RustConnection::connect(display);
-+        let (conn, screen_num): (RustConnection, _) = connection.map_err(|_| {
++        let (conn, screen_num): (RustConnection, _) = RustConnection::connect(display).map_err(|_| {
 +            Error::unknown("X11 server connection timed out because it was unreachable")
 +        })?;
          let screen = conn
