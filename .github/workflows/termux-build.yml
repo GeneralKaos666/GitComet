@@ -44,6 +44,11 @@ jobs:
           target=aarch64-linux-android
           linker="$ndk_bin/aarch64-linux-android24-clang"
 
+          # The repo's .cargo/config.toml sends cfg(target_os = "linux") hosts to
+          # a mold wrapper script; build scripts compile for the runner's host
+          # triple and the runner has no mold. Env wins over the config file.
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=cc
+
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$linker"
           export CC_aarch64_linux_android="$linker"
           export CXX_aarch64_linux_android="$ndk_bin/aarch64-linux-android24-clang++"
