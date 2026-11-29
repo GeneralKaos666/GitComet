@@ -32,8 +32,7 @@ jobs:
           git clone --depth 1 https://github.com/Havunen/gpui-ce.git ../gpui-ce
           git -C ../gpui-ce fetch --depth 1 origin f5ea706bf28ba180b2790533b22e1a50990843e9
           git -C ../gpui-ce checkout f5ea706bf28ba180b2790533b22e1a50990843e9
-          find ../gpui-ce/crates \( -name '*.rs' -o -name Cargo.toml \) \
-            -exec sed -i 's|target_os = "linux"|any(target_os = "linux", target_os = "android")|g' {} +
+          git -C ../gpui-ce apply "$GITHUB_WORKSPACE/scripts/termux/gpui-termux.patch"
 
       - name: Build Termux sysroot
         run: |

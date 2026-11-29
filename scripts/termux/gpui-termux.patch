@@ -1,0 +1,1003 @@
+diff --git a/crates/gpui/examples/legacy/layer_shell.rs b/crates/gpui/examples/legacy/layer_shell.rs
+index 727ccd8..c419dad 100644
+--- a/crates/gpui/examples/legacy/layer_shell.rs
++++ b/crates/gpui/examples/legacy/layer_shell.rs
+@@ -1,12 +1,12 @@
+ fn main() {
+-    #[cfg(all(target_os = "linux", feature = "wayland"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+     example::main();
+ 
+-    #[cfg(not(all(target_os = "linux", feature = "wayland")))]
++    #[cfg(not(all(any(target_os = "linux", target_os = "android"), feature = "wayland")))]
+     panic!("This example requires the `wayland` feature and a linux system.");
+ }
+ 
+-#[cfg(all(target_os = "linux", feature = "wayland"))]
++#[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+ mod example {
+     use std::time::{Duration, SystemTime, UNIX_EPOCH};
+ 
+@@ -74,7 +74,7 @@ mod example {
+                     keyboard_interactivity: KeyboardInteractivity::None,
+                     ..Default::default()
+                 }));
+-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++            #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+             let options = options.linux_window_background(LinuxWindowBackground::Transparent);
+             cx.open_window(options, |_, cx| cx.new(LayerShellExample::new))
+                 .unwrap();
+diff --git a/crates/gpui/examples/legacy/window_positioning.rs b/crates/gpui/examples/legacy/window_positioning.rs
+index f548ac8..79cb405 100644
+--- a/crates/gpui/examples/legacy/window_positioning.rs
++++ b/crates/gpui/examples/legacy/window_positioning.rs
+@@ -3,7 +3,7 @@
+ #[path = "../example_support/fonts.rs"]
+ mod example_support;
+ 
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ use gpui::LinuxWindowBackground;
+ #[cfg(target_os = "macos")]
+ use gpui::MacosWindowBackground;
+@@ -69,7 +69,7 @@ fn build_window_options(display_id: DisplayId, bounds: Bounds<Pixels>) -> Window
+         .is_movable(false);
+     #[cfg(target_os = "macos")]
+     let options = options.macos_window_background(MacosWindowBackground::Transparent);
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     let options = options.linux_window_background(LinuxWindowBackground::Transparent);
+     options
+ }
+diff --git a/crates/gpui/src/app.rs b/crates/gpui/src/app.rs
+index e28373d..6a9e328 100644
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1822,14 +1822,14 @@ impl App {
+ 
+     /// Reads data from the primary selection buffer.
+     /// Only available on Linux and FreeBSD.
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     pub fn read_from_primary(&self) -> Option<ClipboardItem> {
+         self.platform.read_from_primary()
+     }
+ 
+     /// Writes data to the primary selection buffer.
+     /// Only available on Linux and FreeBSD.
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     pub fn write_to_primary(&self, item: ClipboardItem) {
+         self.platform.write_to_primary(item)
+     }
+diff --git a/crates/gpui/src/elements/surface.rs b/crates/gpui/src/elements/surface.rs
+index 75cb283..ce58d87 100644
+--- a/crates/gpui/src/elements/surface.rs
++++ b/crates/gpui/src/elements/surface.rs
+@@ -16,7 +16,7 @@ pub enum SurfaceSource {
+     Surface(CVPixelBuffer),
+     /// A GPU texture handle (type-erased to avoid depending on wgpu)
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         all(target_os = "macos", feature = "custom-gpu"),
+         all(target_family = "wasm", feature = "custom-gpu")
+@@ -47,7 +47,7 @@ impl std::fmt::Debug for SurfaceSource {
+             #[cfg(target_os = "macos")]
+             SurfaceSource::Surface(ref buf) => _f.debug_tuple("Surface").field(buf).finish(),
+             #[cfg(any(
+-                target_os = "linux",
++                any(target_os = "linux", target_os = "android"),
+                 target_os = "freebsd",
+                 all(target_os = "macos", feature = "custom-gpu"),
+                 all(target_family = "wasm", feature = "custom-gpu")
+@@ -71,7 +71,7 @@ impl SurfaceSource {
+                 crate::size(buffer.get_width().into(), buffer.get_height().into())
+             }
+             #[cfg(any(
+-                target_os = "linux",
++                any(target_os = "linux", target_os = "android"),
+                 target_os = "freebsd",
+                 all(target_os = "macos", feature = "custom-gpu"),
+                 all(target_family = "wasm", feature = "custom-gpu")
+diff --git a/crates/gpui/src/gpui.rs b/crates/gpui/src/gpui.rs
+index ceb24c0..594d008 100644
+--- a/crates/gpui/src/gpui.rs
++++ b/crates/gpui/src/gpui.rs
+@@ -43,7 +43,7 @@ pub mod profiler;
+ #[cfg(any(
+     test,
+     target_os = "windows",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_family = "wasm",
+     feature = "test-support",
+     feature = "bench-support"
+@@ -161,7 +161,7 @@ pub use platform::*;
+ mod file_transfer;
+ pub use file_transfer::*;
+ pub use profiler::*;
+-#[cfg(any(target_os = "windows", target_os = "linux", target_family = "wasm"))]
++#[cfg(any(target_os = "windows", any(target_os = "linux", target_os = "android"), target_family = "wasm"))]
+ pub use queue::{PriorityQueueReceiver, PriorityQueueSender};
+ pub use refineable;
+ pub use refineable::*;
+diff --git a/crates/gpui/src/keymap/context.rs b/crates/gpui/src/keymap/context.rs
+index 27f361b..b5ce849 100644
+--- a/crates/gpui/src/keymap/context.rs
++++ b/crates/gpui/src/keymap/context.rs
+@@ -32,13 +32,13 @@ impl KeyContext {
+         let mut context = Self::default();
+         #[cfg(target_os = "macos")]
+         context.set("os", "macos");
+-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+         context.set("os", "linux");
+         #[cfg(target_os = "windows")]
+         context.set("os", "windows");
+         #[cfg(not(any(
+             target_os = "macos",
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             target_os = "freebsd",
+             target_os = "windows"
+         )))]
+diff --git a/crates/gpui/src/platform.rs b/crates/gpui/src/platform.rs
+index 5c2da74..29d338c 100644
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -2,7 +2,7 @@ mod app_menu;
+ mod keyboard;
+ mod keystroke;
+ 
+-#[cfg(all(target_os = "linux", feature = "wayland"))]
++#[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+ #[expect(missing_docs)]
+ pub mod layer_shell;
+ 
+@@ -51,7 +51,7 @@ use crate::{
+     Scene, SharedString, Size, SvgRenderer, SystemWindowTab, Task, TextLayoutRequest,
+     ValidatedRasterizedGlyph, Window, WindowControlArea, hash, point, px,
+ };
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ use anyhow::bail;
+ use anyhow::{Context as _, Result};
+ use async_task::Runnable;
+@@ -106,7 +106,7 @@ pub use visual_test::VisualTestPlatform;
+ // TODO(jk): return an enum instead of a string
+ /// Return which compositor we're guessing we'll use.
+ /// Does not attempt to connect to the given compositor.
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ #[inline]
+ pub fn guess_compositor() -> &'static str {
+     if std::env::var_os("ZED_HEADLESS").is_some() {
+@@ -372,9 +372,9 @@ pub trait Platform: 'static {
+         Task::ready(Ok(self.read_from_clipboard()))
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     fn read_from_primary(&self) -> Option<ClipboardItem>;
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     fn write_to_primary(&self, item: ClipboardItem);
+ 
+     #[cfg(target_os = "macos")]
+@@ -676,7 +676,7 @@ impl WindowButton {
+         }
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     fn index(&self) -> usize {
+         match self {
+             WindowButton::Minimize => 0,
+@@ -701,7 +701,7 @@ pub struct WindowButtonLayout {
+     pub right: [Option<WindowButton>; MAX_BUTTONS_PER_SIDE],
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ impl WindowButtonLayout {
+     /// Returns Zed's built-in fallback button layout for Linux titlebars.
+     pub fn linux_default() -> Self {
+@@ -1036,7 +1036,7 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
+     }
+     fn start_window_resize(&self, _edge: ResizeEdge) {}
+     fn set_exclusive_zone(&self, _zone: Pixels) {}
+-    #[cfg(all(target_os = "linux", feature = "wayland"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+     fn set_exclusive_edge(&self, _edge: layer_shell::Anchor) {}
+     fn set_input_region(&self, _region: Option<&[Bounds<Pixels>]>) {}
+     fn window_decorations(&self) -> Decorations {
+@@ -1055,7 +1055,7 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
+     /// Returns the GPU context for this window's renderer.
+     /// The returned `Box` contains `(Arc<wgpu::Device>, Arc<wgpu::Queue>)`.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+@@ -1069,7 +1069,7 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
+     /// core UI crate does not depend on a rendering backend.
+     #[cfg(any(
+         target_family = "wasm",
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+@@ -1085,7 +1085,7 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
+     /// this is `Some(true)` and re-acquire the device once it reads
+     /// `Some(false)` again.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+@@ -1921,7 +1921,7 @@ pub enum AtlasKey {
+ impl AtlasKey {
+     #[cfg_attr(
+         all(
+-            any(target_os = "linux", target_os = "freebsd"),
++            any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+             not(any(feature = "x11", feature = "wayland"))
+         ),
+         allow(dead_code)
+@@ -2096,7 +2096,7 @@ pub struct AtlasTextureId {
+ #[repr(C)]
+ #[cfg_attr(
+     all(
+-        any(target_os = "linux", target_os = "freebsd"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+         not(any(feature = "x11", feature = "wayland"))
+     ),
+     allow(dead_code)
+@@ -2159,7 +2159,7 @@ pub struct PlatformInputHandler {
+ #[expect(missing_docs)]
+ #[cfg_attr(
+     all(
+-        any(target_os = "linux", target_os = "freebsd"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+         not(any(feature = "x11", feature = "wayland"))
+     ),
+     allow(dead_code)
+@@ -2188,7 +2188,7 @@ impl PlatformInputHandler {
+     }
+ 
+     #[cfg_attr(
+-        any(target_os = "linux", target_os = "freebsd", target_os = "windows"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd", target_os = "windows"),
+         allow(dead_code)
+     )]
+     pub fn text_for_range(
+@@ -2736,7 +2736,7 @@ pub struct WindowOptions {
+     pub windows_window_background: WindowsWindowBackground,
+ 
+     /// The background appearance of a Linux window.
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     pub linux_window_background: LinuxWindowBackground,
+ 
+     /// The background appearance of a web window.
+@@ -2766,7 +2766,7 @@ impl FluentBuilder for WindowOptions {}
+ #[derive(Debug)]
+ #[cfg_attr(
+     all(
+-        any(target_os = "linux", target_os = "freebsd"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+         not(any(feature = "x11", feature = "wayland"))
+     ),
+     allow(dead_code)
+@@ -2780,35 +2780,35 @@ pub struct WindowParams {
+     pub titlebar: Option<TitlebarOptions>,
+ 
+     /// The kind of window to create
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     pub kind: WindowKind,
+ 
+     /// Whether the window should be movable by the user
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     pub is_movable: bool,
+ 
+     /// Whether the application owns dragging of the (custom) titlebar (macOS only)
+     #[cfg_attr(
+-        any(target_os = "linux", target_os = "freebsd", target_os = "windows"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd", target_os = "windows"),
+         allow(dead_code)
+     )]
+     pub app_owns_titlebar_drag: bool,
+ 
+     /// Whether the window should be resizable by the user
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     pub is_resizable: bool,
+ 
+     /// Whether the window should be minimized by the user
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     pub is_minimizable: bool,
+ 
+     #[cfg_attr(
+-        any(target_os = "linux", target_os = "freebsd", target_os = "windows"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd", target_os = "windows"),
+         allow(dead_code)
+     )]
+     pub focus: bool,
+ 
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     pub show: bool,
+ 
+     /// An image to set as the window icon (X11 and Wayland only)
+@@ -2885,7 +2885,7 @@ impl Default for WindowOptions {
+             macos_window_background: MacosWindowBackground::default(),
+             #[cfg(target_os = "windows")]
+             windows_window_background: WindowsWindowBackground::default(),
+-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++            #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+             linux_window_background: LinuxWindowBackground::default(),
+             #[cfg(target_family = "wasm")]
+             web_window_background: WebWindowBackground::default(),
+@@ -2916,7 +2916,7 @@ impl WindowOptions {
+         {
+             self.windows_window_background.into()
+         }
+-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+         {
+             self.linux_window_background.into()
+         }
+@@ -2927,7 +2927,7 @@ impl WindowOptions {
+         #[cfg(not(any(
+             target_os = "macos",
+             target_os = "windows",
+-            any(target_os = "linux", target_os = "freebsd"),
++            any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+             target_family = "wasm",
+         )))]
+         {
+@@ -2988,7 +2988,7 @@ pub enum WindowKind {
+ 
+     /// A Wayland LayerShell window, used to draw overlays or backgrounds for applications such as
+     /// docks, notifications or wallpapers.
+-    #[cfg(all(target_os = "linux", feature = "wayland"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+     LayerShell(layer_shell::LayerShellOptions),
+ 
+     /// A window that appears on top of its parent window and blocks interaction with it
+@@ -3126,7 +3126,7 @@ pub enum WindowsWindowBackground {
+ /// The background appearance of a Linux window, set through
+ /// [`WindowOptions::linux_window_background`]. Whether blurring is honored
+ /// depends on the compositor; X11 treats it as plain transparency.
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ #[derive(Copy, Clone, Debug, Default, PartialEq)]
+ pub enum LinuxWindowBackground {
+     /// Hides everything behind the window. Themes should define a fully
+@@ -3175,7 +3175,7 @@ impl From<WindowsWindowBackground> for WindowBackgroundAppearance {
+     }
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ impl From<LinuxWindowBackground> for WindowBackgroundAppearance {
+     fn from(background: LinuxWindowBackground) -> Self {
+         match background {
+@@ -3227,7 +3227,7 @@ mod platform_window_background_tests {
+         );
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     #[test]
+     fn linux_backgrounds_map_to_appearances() {
+         use super::LinuxWindowBackground;
+@@ -3931,7 +3931,7 @@ impl ClipboardString {
+             .and_then(|m| serde_json::from_str(m).ok())
+     }
+ 
+-    #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
++    #[cfg_attr(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"), allow(dead_code))]
+     /// Compute a hash of the given text for clipboard change detection.
+     pub fn text_hash(text: &str) -> u64 {
+         let mut hasher = SeaHasher::new();
+@@ -3995,7 +3995,7 @@ mod image_tests {
+     }
+ }
+ 
+-#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
++#[cfg(all(test, any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
+ mod window_button_layout_tests {
+     use super::*;
+     use std::collections::HashSet;
+diff --git a/crates/gpui/src/platform/keystroke.rs b/crates/gpui/src/platform/keystroke.rs
+index c45c7c1..092520f 100644
+--- a/crates/gpui/src/platform/keystroke.rs
++++ b/crates/gpui/src/platform/keystroke.rs
+@@ -699,7 +699,7 @@ fn display_modifiers(modifiers: &Modifiers, f: &mut std::fmt::Formatter<'_>) ->
+         #[cfg(target_os = "macos")]
+         f.write_char('⌘')?;
+ 
+-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+         f.write_char('❖')?;
+ 
+         #[cfg(target_os = "windows")]
+@@ -762,7 +762,7 @@ fn unparse(modifiers: &Modifiers, key: &str) -> String {
+         #[cfg(target_os = "macos")]
+         result.push_str("cmd-");
+ 
+-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+         result.push_str("super-");
+ 
+         #[cfg(target_os = "windows")]
+diff --git a/crates/gpui/src/platform/test/platform.rs b/crates/gpui/src/platform/test/platform.rs
+index a77abb9..a752667 100644
+--- a/crates/gpui/src/platform/test/platform.rs
++++ b/crates/gpui/src/platform/test/platform.rs
+@@ -29,7 +29,7 @@ pub(crate) struct TestPlatform {
+     active_display: Rc<dyn PlatformDisplay>,
+     active_cursor: Mutex<CursorStyle>,
+     current_clipboard_item: Mutex<Option<ClipboardItem>>,
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     current_primary_item: Mutex<Option<ClipboardItem>>,
+     #[cfg(target_os = "macos")]
+     current_find_pasteboard_item: Mutex<Option<ClipboardItem>>,
+@@ -152,7 +152,7 @@ impl TestPlatform {
+             active_window: Default::default(),
+             expect_restart: Default::default(),
+             current_clipboard_item: Mutex::new(None),
+-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++            #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+             current_primary_item: Mutex::new(None),
+             #[cfg(target_os = "macos")]
+             current_find_pasteboard_item: Mutex::new(None),
+@@ -622,12 +622,12 @@ impl Platform for TestPlatform {
+         *self.current_clipboard_item.lock() = Some(item);
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     fn read_from_primary(&self) -> Option<ClipboardItem> {
+         self.current_primary_item.lock().clone()
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     fn write_to_primary(&self, item: ClipboardItem) {
+         *self.current_primary_item.lock() = Some(item);
+     }
+diff --git a/crates/gpui/src/scene.rs b/crates/gpui/src/scene.rs
+index ab22960..a9f31b1 100644
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -276,7 +276,7 @@ impl Scene {
+ 
+     #[cfg_attr(
+         all(
+-            any(target_os = "linux", target_os = "freebsd"),
++            any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+             not(any(feature = "x11", feature = "wayland"))
+         ),
+         allow(dead_code)
+@@ -357,7 +357,7 @@ impl From<palette::Hsla> for SceneHsla {
+ #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Default)]
+ #[cfg_attr(
+     all(
+-        any(target_os = "linux", target_os = "freebsd"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+         not(any(feature = "x11", feature = "wayland"))
+     ),
+     allow(dead_code)
+@@ -437,7 +437,7 @@ impl Primitive {
+ 
+ #[cfg_attr(
+     all(
+-        any(target_os = "linux", target_os = "freebsd"),
++        any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+         not(any(feature = "x11", feature = "wayland"))
+     ),
+     allow(dead_code)
+diff --git a/crates/gpui/src/svg_renderer.rs b/crates/gpui/src/svg_renderer.rs
+index 9686ed3..b041146 100644
+--- a/crates/gpui/src/svg_renderer.rs
++++ b/crates/gpui/src/svg_renderer.rs
+@@ -20,7 +20,7 @@ const EMOJI_FONT_FAMILIES: &[&str] = &["Apple Color Emoji", ".AppleColorEmojiUI"
+ #[cfg(target_os = "windows")]
+ const EMOJI_FONT_FAMILIES: &[&str] = &["Segoe UI Emoji", "Segoe UI Symbol"];
+ 
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ const EMOJI_FONT_FAMILIES: &[&str] = &[
+     "Noto Color Emoji",
+     "Emoji One",
+@@ -31,7 +31,7 @@ const EMOJI_FONT_FAMILIES: &[&str] = &[
+ #[cfg(not(any(
+     target_os = "macos",
+     target_os = "windows",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+ )))]
+ const EMOJI_FONT_FAMILIES: &[&str] = &[];
+diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
+index 65b7c82..c36c956 100644
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1569,7 +1569,7 @@ impl Window {
+             window_min_size,
+             window_decorations,
+             #[cfg_attr(
+-                not(any(target_os = "linux", target_os = "freebsd")),
++                not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")),
+                 allow(unused_variables)
+             )]
+             icon,
+@@ -2507,7 +2507,7 @@ impl Window {
+     /// This is only needed to disambiguate a corner-anchored surface; otherwise the
+     /// edge is deduced from the anchor. The edge must be a single edge the surface
+     /// is anchored to, or it is ignored. (Wayland layer-shell windows only)
+-    #[cfg(all(target_os = "linux", feature = "wayland"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), feature = "wayland"))]
+     pub fn set_exclusive_edge(&self, edge: crate::layer_shell::Anchor) {
+         self.platform_window.set_exclusive_edge(edge);
+     }
+@@ -2944,7 +2944,7 @@ impl Window {
+     pub fn is_window_hovered(&self) -> bool {
+         if cfg!(any(
+             target_os = "windows",
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             target_os = "freebsd"
+         )) {
+             self.hovered.get()
+@@ -7332,7 +7332,7 @@ impl Window {
+     /// Returns the GPU context (device + queue) if available.
+     /// The returned `Box` contains `(Arc<wgpu::Device>, Arc<wgpu::Queue>)`.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+@@ -7346,7 +7346,7 @@ impl Window {
+     /// returned value.
+     #[cfg(any(
+         target_family = "wasm",
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+@@ -7361,7 +7361,7 @@ impl Window {
+     /// [`Self::gpu_context`] should stop submitting while this is
+     /// `Some(true)` and re-acquire the device once it reads `Some(false)`.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         target_os = "macos"
+diff --git a/crates/gpui_linux/Cargo.toml b/crates/gpui_linux/Cargo.toml
+index 5694548..c7db558 100644
+--- a/crates/gpui_linux/Cargo.toml
++++ b/crates/gpui_linux/Cargo.toml
+@@ -47,7 +47,7 @@ x11 = [
+ ]
+ 
+ 
+-[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
++[target.'cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))'.dependencies]
+ accesskit.workspace = true
+ accesskit_unix.workspace = true
+ anyhow.workspace = true
+diff --git a/crates/gpui_linux/src/gpui_linux.rs b/crates/gpui_linux/src/gpui_linux.rs
+index 6562e69..87f6976 100644
+--- a/crates/gpui_linux/src/gpui_linux.rs
++++ b/crates/gpui_linux/src/gpui_linux.rs
+@@ -1,4 +1,4 @@
+-#![cfg(any(target_os = "linux", target_os = "freebsd"))]
++#![cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ mod linux;
+ 
+ #[cfg(any(feature = "wayland", feature = "x11"))]
+diff --git a/crates/gpui_linux/src/linux/platform.rs b/crates/gpui_linux/src/linux/platform.rs
+index 1188723..1b66c5b 100644
+--- a/crates/gpui_linux/src/linux/platform.rs
++++ b/crates/gpui_linux/src/linux/platform.rs
+@@ -113,7 +113,7 @@ pub(crate) struct LinuxCommon {
+     app_name: Option<String>,
+     system_notifications: crate::linux::system_notifications::SystemNotificationState,
+     #[cfg_attr(
+-        not(all(target_os = "linux", any(feature = "wayland", feature = "x11"))),
++        not(all(any(target_os = "linux", target_os = "android"), any(feature = "wayland", feature = "x11"))),
+         allow(dead_code)
+     )]
+     wake_sender: Sender<()>,
+@@ -163,7 +163,7 @@ impl LinuxCommon {
+ 
+     pub(crate) fn start_wake_listener(&mut self) {
+         if !self.wake_listener_started {
+-            #[cfg(all(target_os = "linux", any(feature = "wayland", feature = "x11")))]
++            #[cfg(all(any(target_os = "linux", target_os = "android"), any(feature = "wayland", feature = "x11")))]
+             smol::spawn({
+                 let wake_sender = self.wake_sender.clone();
+                 async move {
+@@ -203,7 +203,7 @@ fn new_text_system() -> Arc<dyn PlatformTextSystem> {
+     )
+ }
+ 
+-#[cfg(all(target_os = "linux", any(feature = "wayland", feature = "x11")))]
++#[cfg(all(any(target_os = "linux", target_os = "android"), any(feature = "wayland", feature = "x11")))]
+ async fn listen_for_system_wake(wake_sender: Sender<()>) -> anyhow::Result<()> {
+     use futures::StreamExt as _;
+ 
+diff --git a/crates/gpui_linux/src/linux/x11/clipboard.rs b/crates/gpui_linux/src/linux/x11/clipboard.rs
+index 6a79c04..b848171 100644
+--- a/crates/gpui_linux/src/linux/x11/clipboard.rs
++++ b/crates/gpui_linux/src/linux/x11/clipboard.rs
+@@ -144,13 +144,39 @@ struct Inner {
+     serve_stopped: AtomicBool,
+ }
+ 
++/// Termux keeps its X11 socket under `$PREFIX/tmp`, which x11rb's own
++/// DISPLAY parsing does not know about.
++#[cfg(target_os = "android")]
++fn termux_x11_stream(display: Option<&str>) -> Option<(std::os::unix::net::UnixStream, usize)> {
++    let display = display
++        .map(str::to_owned)
++        .or_else(|| std::env::var("DISPLAY").ok())?;
++    let (_, rest) = display.rsplit_once(':')?;
++    let (number, screen) = match rest.split_once('.') {
++        Some((number, screen)) => (number, screen.parse().ok()?),
++        None => (rest, 0),
++    };
++    let prefix = std::env::var("PREFIX")
++        .unwrap_or_else(|_| "/data/data/com.termux/files/usr".to_owned());
++    let path = format!("{prefix}/tmp/.X11-unix/X{number}");
++    std::os::unix::net::UnixStream::connect(path)
++        .ok()
++        .map(|stream| (stream, screen))
++}
++
+ impl XContext {
+     fn new(display: Option<&str>) -> Result<Self> {
+         // create a new connection to an X11 server
+-        let (conn, screen_num): (RustConnection, _) =
+-            RustConnection::connect(display).map_err(|_| {
+-                Error::unknown("X11 server connection timed out because it was unreachable")
+-            })?;
++        #[cfg(target_os = "android")]
++        let connection = match termux_x11_stream(display) {
++            Some((stream, screen)) => RustConnection::connect_to_stream(stream, screen),
++            None => RustConnection::connect(display),
++        };
++        #[cfg(not(target_os = "android"))]
++        let connection = RustConnection::connect(display);
++        let (conn, screen_num): (RustConnection, _) = connection.map_err(|_| {
++            Error::unknown("X11 server connection timed out because it was unreachable")
++        })?;
+         let screen = conn
+             .setup()
+             .roots
+diff --git a/crates/gpui_platform/Cargo.toml b/crates/gpui_platform/Cargo.toml
+index 11757b8..9ee887d 100644
+--- a/crates/gpui_platform/Cargo.toml
++++ b/crates/gpui_platform/Cargo.toml
+@@ -59,7 +59,7 @@ gpui = { workspace = true, features = ["test-support"] }
+ gpui_apple = { workspace = true, features = ["test-support"] }
+ gpui_macos = { workspace = true, features = ["test-support"] }
+ 
+-[target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))'.dev-dependencies]
++[target.'cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd", target_os = "windows"))'.dev-dependencies]
+ gpui = { workspace = true, features = ["test-support"] }
+ gpui_wgpu = { workspace = true, features = ["test-support"] }
+ 
+@@ -67,7 +67,7 @@ gpui_wgpu = { workspace = true, features = ["test-support"] }
+ gpui_windows.workspace = true
+ gpui = { workspace = true, features = ["windows-manifest"] }
+ 
+-[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
++[target.'cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))'.dependencies]
+ gpui_linux.workspace = true
+ 
+ [target.'cfg(target_family = "wasm")'.dependencies]
+diff --git a/crates/gpui_platform/src/gpui_platform.rs b/crates/gpui_platform/src/gpui_platform.rs
+index 55270d6..25917d8 100644
+--- a/crates/gpui_platform/src/gpui_platform.rs
++++ b/crates/gpui_platform/src/gpui_platform.rs
+@@ -83,7 +83,7 @@ pub fn current_platform(headless: bool) -> Rc<dyn Platform> {
+         )
+     }
+ 
+-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
++    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+     {
+         gpui_linux::current_platform(headless)
+     }
+@@ -222,5 +222,5 @@ mod tests {
+     }
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
+ pub use gpui_linux::{read_files_from_x11_clipboard, write_files_to_x11_clipboard};
+diff --git a/crates/gpui_wgpu/Cargo.toml b/crates/gpui_wgpu/Cargo.toml
+index 361576a..d5b0143 100644
+--- a/crates/gpui_wgpu/Cargo.toml
++++ b/crates/gpui_wgpu/Cargo.toml
+@@ -61,7 +61,7 @@ env_logger.workspace = true
+ gpui_platform = { workspace = true, features = ["wayland", "x11", "test-support"] }
+ naga = { version = "=30.0.2", features = ["wgsl-in"] }
+ 
+-[target.'cfg(target_os = "linux")'.dev-dependencies]
++[target.'cfg(any(target_os = "linux", target_os = "android"))'.dev-dependencies]
+ wayland-backend = { version = "0.3.17", features = [
+   "client_system",
+   "dlopen",
+diff --git a/crates/gpui_wgpu/examples/custom_gpu.rs b/crates/gpui_wgpu/examples/custom_gpu.rs
+index d31a9b8..498b384 100644
+--- a/crates/gpui_wgpu/examples/custom_gpu.rs
++++ b/crates/gpui_wgpu/examples/custom_gpu.rs
+@@ -12,7 +12,7 @@
+ 
+ #[cfg(any(
+     target_family = "wasm",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     target_os = "macos"
+ ))]
+@@ -364,7 +364,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
+ 
+ #[cfg(any(
+     target_family = "wasm",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     target_os = "macos"
+ ))]
+@@ -374,7 +374,7 @@ fn main() {
+ 
+ #[cfg(not(any(
+     target_family = "wasm",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     target_os = "macos"
+ )))]
+diff --git a/crates/gpui_wgpu/src/wgpu_context.rs b/crates/gpui_wgpu/src/wgpu_context.rs
+index fa9ffaa..64ccb9f 100644
+--- a/crates/gpui_wgpu/src/wgpu_context.rs
++++ b/crates/gpui_wgpu/src/wgpu_context.rs
+@@ -343,7 +343,7 @@ impl WgpuContextHandle {
+ 
+     /// Returns the typed wgpu context associated with a GPUI window.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         target_os = "windows",
+         all(target_os = "macos", feature = "custom-gpu"),
+@@ -408,7 +408,7 @@ impl WgpuRenderTarget {
+ 
+     /// Creates a GPUI element that composites this target at its layout bounds.
+     #[cfg(any(
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         all(target_os = "macos", feature = "custom-gpu"),
+         all(target_family = "wasm", feature = "custom-gpu")
+@@ -1086,7 +1086,7 @@ mod tests {
+             "each fallback step must initialize exactly one WGPU backend"
+         );
+ 
+-        #[cfg(target_os = "linux")]
++        #[cfg(any(target_os = "linux", target_os = "android"))]
+         assert_eq!(backends, &[NativeBackend::Vulkan, NativeBackend::Gl]);
+         #[cfg(target_os = "windows")]
+         assert_eq!(
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/pipelines.rs b/crates/gpui_wgpu/src/wgpu_renderer/pipelines.rs
+index eabc57f..8b009dd 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/pipelines.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/pipelines.rs
+@@ -74,7 +74,7 @@ pub(super) struct WgpuPipelines {
+         not(any(
+             all(target_family = "wasm", feature = "custom-gpu"),
+             target_os = "macos",
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             target_os = "freebsd",
+             all(target_os = "windows", feature = "wgpu-surfaces")
+         )),
+@@ -285,7 +285,7 @@ impl WgpuBindGroupLayouts {
+     #[cfg(any(
+         all(target_family = "wasm", feature = "custom-gpu"),
+         target_os = "macos",
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         all(target_os = "windows", feature = "wgpu-surfaces")
+     ))]
+@@ -988,7 +988,7 @@ mod tests {
+         #[cfg(any(
+             all(target_family = "wasm", feature = "custom-gpu"),
+             target_os = "macos",
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             target_os = "freebsd",
+             all(target_os = "windows", feature = "wgpu-surfaces")
+         ))]
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/platform.rs b/crates/gpui_wgpu/src/wgpu_renderer/platform.rs
+index 4c365af..45103c8 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/platform.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/platform.rs
+@@ -25,7 +25,7 @@ impl std::error::Error for RecoveryPending {}
+ #[cfg(not(target_family = "wasm"))]
+ use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+ 
+-#[cfg(all(test, target_os = "linux"))]
++#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+ #[path = "surface_tests.rs"]
+ mod tests;
+ 
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/resources.rs b/crates/gpui_wgpu/src/wgpu_renderer/resources.rs
+index 2e6b320..c2bd013 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/resources.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/resources.rs
+@@ -43,7 +43,7 @@ pub(super) struct WgpuResources {
+         not(any(
+             all(target_family = "wasm", feature = "custom-gpu"),
+             target_os = "macos",
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             target_os = "freebsd",
+             all(target_os = "windows", feature = "wgpu-surfaces")
+         )),
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/retained.rs b/crates/gpui_wgpu/src/wgpu_renderer/retained.rs
+index 053a422..356d130 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/retained.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/retained.rs
+@@ -42,7 +42,7 @@ impl RetainedFrame {
+             // Measured on Windows and Linux; the web and macOS builds draw in full.
+             enabled: cfg!(any(
+                 target_os = "windows",
+-                target_os = "linux",
++                any(target_os = "linux", target_os = "android"),
+                 target_os = "freebsd"
+             )),
+             target: None,
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/surfaces.rs b/crates/gpui_wgpu/src/wgpu_renderer/surfaces.rs
+index 499ceb1..a04ccb8 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/surfaces.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/surfaces.rs
+@@ -2,7 +2,7 @@ use gpui::PaintSurface;
+ #[cfg(any(
+     all(target_family = "wasm", feature = "custom-gpu"),
+     target_os = "macos",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     all(target_os = "windows", feature = "wgpu-surfaces")
+ ))]
+@@ -16,7 +16,7 @@ use super::{WgpuRenderer, frame};
+ #[path = "surfaces/macos.rs"]
+ mod platform;
+ #[cfg(any(
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     all(target_family = "wasm", feature = "custom-gpu")
+ ))]
+@@ -27,7 +27,7 @@ mod platform;
+ mod platform;
+ #[cfg(not(any(
+     target_os = "macos",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     all(target_family = "wasm", feature = "custom-gpu"),
+     all(target_os = "windows", feature = "wgpu-surfaces")
+@@ -40,7 +40,7 @@ pub(super) use platform::SurfaceCache;
+ #[cfg(any(
+     all(target_family = "wasm", feature = "custom-gpu"),
+     target_os = "macos",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     all(target_os = "windows", feature = "wgpu-surfaces")
+ ))]
+@@ -54,7 +54,7 @@ struct SurfaceBinding {
+ #[cfg(any(
+     all(target_family = "wasm", feature = "custom-gpu"),
+     target_os = "macos",
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     target_os = "freebsd",
+     all(target_os = "windows", feature = "wgpu-surfaces")
+ ))]
+@@ -90,7 +90,7 @@ impl WgpuRenderer {
+     #[cfg(any(
+         all(target_family = "wasm", feature = "custom-gpu"),
+         target_os = "macos",
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         all(target_os = "windows", feature = "wgpu-surfaces")
+     ))]
+@@ -116,7 +116,7 @@ impl WgpuRenderer {
+     #[cfg(any(
+         all(target_family = "wasm", feature = "custom-gpu"),
+         target_os = "macos",
+-        target_os = "linux",
++        any(target_os = "linux", target_os = "android"),
+         target_os = "freebsd",
+         all(target_os = "windows", feature = "wgpu-surfaces")
+     ))]
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer/vulkan_shader_tests.rs b/crates/gpui_wgpu/src/wgpu_renderer/vulkan_shader_tests.rs
+index a3b462f..bb97d2b 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer/vulkan_shader_tests.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer/vulkan_shader_tests.rs
+@@ -152,7 +152,7 @@ fn vulkan_precompiled_retained_frames_and_blits_match_runtime_wgsl() -> anyhow::
+ 
+ // Exercise the surface shader directly: Windows' native capture import uses DX11,
+ // while Linux uses WGPU textures. Both share this pipeline and dynamic uniform ABI.
+-#[cfg(any(target_os = "linux", target_os = "freebsd", feature = "wgpu-surfaces"))]
++#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd", feature = "wgpu-surfaces"))]
+ #[test]
+ fn vulkan_surface_bindings_and_dynamic_offsets_match_runtime_wgsl() -> anyhow::Result<()> {
+     use gpui_render::shaders::{common::SurfaceColorFormat, surface::SurfaceUniforms};
+diff --git a/crates/gpui_zed_util/src/paths.rs b/crates/gpui_zed_util/src/paths.rs
+index 966c425..ca844c1 100644
+--- a/crates/gpui_zed_util/src/paths.rs
++++ b/crates/gpui_zed_util/src/paths.rs
+@@ -81,7 +81,7 @@ impl<T: AsRef<Path>> PathExt for T {
+             self.as_ref().to_path_buf()
+         }
+         #[cfg(not(target_family = "wasm"))]
+-        if cfg!(any(target_os = "linux", target_os = "freebsd")) || cfg!(target_os = "macos") {
++        if cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")) || cfg!(target_os = "macos") {
+             match self.as_ref().strip_prefix(home_dir().as_path()) {
+                 Ok(relative_path) => {
+                     let mut shortened_path = PathBuf::new();
+@@ -2532,7 +2532,7 @@ mod tests {
+         ]
+         .iter()
+         .collect();
+-        if cfg!(any(target_os = "linux", target_os = "freebsd")) || cfg!(target_os = "macos") {
++        if cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")) || cfg!(target_os = "macos") {
+             assert_eq!(path.compact().to_str(), Some("~/some_file.txt"));
+         } else {
+             assert_eq!(path.compact().to_str(), path.to_str());
+diff --git a/crates/gpui_zed_util/src/util.rs b/crates/gpui_zed_util/src/util.rs
+index ebce41b..cf6cea5 100644
+--- a/crates/gpui_zed_util/src/util.rs
++++ b/crates/gpui_zed_util/src/util.rs
+@@ -306,7 +306,7 @@ pub fn get_shell_safe_zed_path(shell_kind: shell::ShellKind) -> anyhow::Result<S
+     use paths::PathExt;
+     let mut zed_path =
+         std::env::current_exe().context("Failed to determine current zed executable path.")?;
+-    if cfg!(target_os = "linux")
++    if cfg!(any(target_os = "linux", target_os = "android"))
+         && !zed_path.is_file()
+         && let Some(truncated) = zed_path
+             .clone()
+@@ -340,7 +340,7 @@ pub fn get_zed_cli_path() -> Result<PathBuf> {
+     } else if cfg!(target_os = "windows") {
+         // bin/zed.exe is for installed builds, ./cli.exe is for development builds.
+         &["bin/zed.exe", "./cli.exe"]
+-    } else if cfg!(target_os = "linux") || cfg!(target_os = "freebsd") {
++    } else if cfg!(any(target_os = "linux", target_os = "android")) || cfg!(target_os = "freebsd") {
+         // bin is the standard, ./cli is for the target directory in development builds.
+         &["../bin/zed", "./cli"]
+     } else {
