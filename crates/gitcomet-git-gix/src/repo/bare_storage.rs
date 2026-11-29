@@ -982,7 +982,7 @@ fn failpoint(point: Failpoint) -> Result<()> {
 
 fn rename_directory(source: &Path, destination: &Path) -> Result<()> {
     #[cfg(any(
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "android",
         target_os = "macos",
         target_os = "ios"
@@ -1003,7 +1003,7 @@ fn rename_directory(source: &Path, destination: &Path) -> Result<()> {
         fs::rename(source, destination).map_err(Error::from)
     }
     #[cfg(not(any(
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "android",
         target_os = "macos",
         target_os = "ios",

@@ -444,7 +444,7 @@ fn format_event(event: &MergetoolTraceEvent) -> String {
     )
 }
 
-#[cfg(all(any(debug_assertions, feature = "benchmarks"), target_os = "linux"))]
+#[cfg(all(any(debug_assertions, feature = "benchmarks"), any(target_os = "linux", target_os = "android")))]
 fn current_rss_kib() -> Option<u64> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
     status.lines().find_map(|line| {
@@ -453,7 +453,7 @@ fn current_rss_kib() -> Option<u64> {
     })
 }
 
-#[cfg(not(all(any(debug_assertions, feature = "benchmarks"), target_os = "linux")))]
+#[cfg(not(all(any(debug_assertions, feature = "benchmarks"), any(target_os = "linux", target_os = "android"))))]
 fn current_rss_kib() -> Option<u64> {
     None
 }

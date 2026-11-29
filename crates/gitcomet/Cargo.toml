@@ -41,7 +41,7 @@ rustix = { workspace = true }
 [dev-dependencies]
 gitcomet-core = { workspace = true, features = ["test-support"] }
 
-[target.'cfg(target_os = "linux")'.dev-dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dev-dependencies]
 hmac = { workspace = true }
 rustix = { workspace = true, features = ["pty"] }
 sha2 = { workspace = true }

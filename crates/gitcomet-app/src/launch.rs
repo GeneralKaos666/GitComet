@@ -5,7 +5,7 @@ use crate::cli;
 use crate::cli::{AppMode, exit_code};
 #[cfg(feature = "ui-gpui-runtime")]
 use crate::git_root::is_git_root_marker;
-#[cfg(all(target_os = "linux", feature = "ui-gpui-runtime"))]
+#[cfg(all(any(target_os = "linux", target_os = "android"), feature = "ui-gpui-runtime"))]
 use crate::linux_wayland_fallback::maybe_relaunch_with_linux_x11_fallback;
 #[cfg(feature = "ui-gpui-runtime")]
 use crate::mergetool_mode::path_label;
@@ -451,7 +451,7 @@ pub(crate) fn bundle_relaunch(
 
 #[cfg(feature = "ui-gpui-runtime")]
 fn prepare_platform_launch(mode: &AppMode, bundle: BundleRelaunch) -> Option<i32> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     if let Some(code) = maybe_relaunch_with_linux_x11_fallback(mode) {
         return Some(code);
     }

@@ -150,7 +150,7 @@ fn newly_ignored_directory_removal_prunes_watches() {
                 .all(|path| !path.starts_with(&directory)),
             "ignored removal left stale directory coverage: {effect:?}"
         );
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         assert!(
             watcher
                 .watched

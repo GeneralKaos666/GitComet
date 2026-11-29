@@ -1711,7 +1711,7 @@ fn operation_registry_cancellation_stops_the_attached_process() {
 /// Spawn a member of `group_id` that exits immediately and is never
 /// reaped, reproducing the orphan a container init such as
 /// `tail -f /dev/null` adopts and then leaves as a permanent zombie.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn spawn_unreaped_zombie_in_group(group_id: u32) -> std::process::Child {
     use std::os::unix::process::CommandExt as _;
 
@@ -1732,7 +1732,7 @@ fn spawn_unreaped_zombie_in_group(group_id: u32) -> std::process::Child {
     panic!("group member {pid} never became a zombie");
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn process_group_liveness_ignores_unreaped_zombies() {
     use rustix::process::{Pid, Signal, kill_process_group, test_kill_process_group};
@@ -1775,7 +1775,7 @@ fn process_group_liveness_ignores_unreaped_zombies() {
     );
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn process_tree_termination_returns_promptly_past_unreaped_zombies() {
     use rustix::process::{Pid, Signal, kill_process_group};

@@ -3404,7 +3404,7 @@ fn idle_cpu_usage_hash_is_deterministic_for_fixed_config() {
     assert_eq!(fixture.run(), fixture.run());
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn idle_linux_proc_parsers_extract_runtime_and_rss() {
     assert_eq!(

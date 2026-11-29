@@ -77,7 +77,7 @@ anyhow = { workspace = true }
 # Used to SIGTERM the terminal child process group on Linux and macOS.
 rustix = { workspace = true }
 
-[target.'cfg(target_os = "linux")'.dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
 gpui_wgpu = { workspace = true }
 x11-clipboard = { workspace = true }
 
@@ -110,7 +110,7 @@ gitcomet-ui-terminal = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 criterion = { workspace = true }
 
-[target.'cfg(target_os = "linux")'.dev-dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dev-dependencies]
 gpui_wgpu = { workspace = true, features = ["test-support"] }
 
 [build-dependencies]

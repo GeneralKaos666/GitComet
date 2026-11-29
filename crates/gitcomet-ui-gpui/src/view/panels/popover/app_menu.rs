@@ -197,7 +197,7 @@ pub(super) fn model_with_update_checks_disabled(
 
     // Only platforms with a real desktop-entry story get the row at all; a
     // permanently inert entry is noise everywhere else.
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     push_entry(
         &mut items,
         &mut debug_selectors,
@@ -326,7 +326,7 @@ pub(super) fn activate(
                 .root_view
                 .request(RootRequest::CheckForUpdates, None, cx);
         }
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
         AppMenuAction::InstallDesktopIntegration => {
             this.install_linux_desktop_integration(cx);
             this.close_popover_and_restore_focus(window, cx);

@@ -119,7 +119,7 @@ fn app_menu_hides_desktop_integration_on_unsupported_platforms(cx: &mut gpui::Te
     let (_view, cx) = open_app_menu(cx);
 
     let entry = cx.debug_bounds("app_menu_install_desktop");
-    if cfg!(any(target_os = "linux", target_os = "freebsd")) {
+    if cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")) {
         assert!(
             entry.is_some(),
             "desktop integration should be offered where it is implemented"

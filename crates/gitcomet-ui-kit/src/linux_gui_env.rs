@@ -1,6 +1,6 @@
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 use gitcomet_base::platform::detect_is_wsl;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use gitcomet_base::platform::read_linux_osrelease;
 use gpui::Decorations;
 
@@ -13,7 +13,7 @@ pub struct LinuxGuiEnvironment {
 }
 
 impl LinuxGuiEnvironment {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     pub fn detect() -> Self {
         let osrelease = read_linux_osrelease();
         Self::from_sources(
@@ -28,7 +28,7 @@ impl LinuxGuiEnvironment {
         )
     }
 
-    #[cfg(any(target_os = "linux", test))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), test))]
     fn from_sources(
         is_wsl: bool,
         has_x11: bool,
@@ -43,7 +43,7 @@ impl LinuxGuiEnvironment {
         }
     }
 
-    #[cfg(any(target_os = "linux", test))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), test))]
     pub fn session_is_gui_capable(&self) -> bool {
         self.has_x11 || (self.has_wayland && self.has_xdg_runtime_dir)
     }
@@ -57,7 +57,7 @@ impl LinuxGuiEnvironment {
         !Self::should_render_custom_window_chrome(decorations)
     }
 
-    #[cfg(any(target_os = "linux", test))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), test))]
     pub fn launch_failure_message(&self) -> String {
         let name = gitcomet_base::identity::current().display_name();
         if self.is_wsl {
@@ -83,7 +83,7 @@ impl LinuxGuiEnvironment {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn env_has_non_empty_os(value: Option<&std::ffi::OsStr>) -> bool {
     value.is_some_and(|value| !value.is_empty())
 }

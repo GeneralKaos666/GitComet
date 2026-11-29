@@ -7,14 +7,14 @@ use gpui::AppContext as _;
 use std::io;
 use std::path::Path;
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum LinuxOpenTarget {
     ExternalResource,
     FilePath,
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum LinuxOpenHelper {
     XdgOpen,
@@ -22,10 +22,10 @@ enum LinuxOpenHelper {
     WslView,
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 const DEFAULT_LINUX_OPEN_HELPERS: [LinuxOpenHelper; 2] =
     [LinuxOpenHelper::XdgOpen, LinuxOpenHelper::GioOpen];
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 const WSL_LINUX_OPEN_HELPERS: [LinuxOpenHelper; 3] = [
     LinuxOpenHelper::XdgOpen,
     LinuxOpenHelper::GioOpen,
@@ -205,7 +205,7 @@ pub(in crate::view) fn open_file_location_blocking(path: &Path) -> Result<(), io
         Ok(())
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         if try_show_file_in_file_manager(path).is_ok() {
             return Ok(());
@@ -218,7 +218,7 @@ pub(in crate::view) fn open_file_location_blocking(path: &Path) -> Result<(), io
     #[cfg(not(any(
         target_os = "macos",
         target_os = "windows",
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "freebsd"
     )))]
     {
@@ -250,7 +250,7 @@ fn open_with_default(arg: &str) -> Result<(), io::Error> {
         Ok(())
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         run_linux_open_with_fallbacks(
             current_linux_is_wsl(),
@@ -262,7 +262,7 @@ fn open_with_default(arg: &str) -> Result<(), io::Error> {
     #[cfg(not(any(
         target_os = "macos",
         target_os = "windows",
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "freebsd"
     )))]
     {
@@ -289,7 +289,7 @@ fn open_with_default_os_str(arg: &std::ffi::OsStr) -> Result<(), io::Error> {
         Ok(())
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         run_linux_open_with_fallbacks(
             current_linux_is_wsl(),
@@ -301,7 +301,7 @@ fn open_with_default_os_str(arg: &std::ffi::OsStr) -> Result<(), io::Error> {
     #[cfg(not(any(
         target_os = "macos",
         target_os = "windows",
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "freebsd"
     )))]
     {
@@ -343,7 +343,7 @@ fn validate_external_url(url: &str) -> Result<&str, io::Error> {
 /// an arbitrary local file with its default application.
 pub(crate) use gitcomet_ui_kit::text_selection::is_supported_link_url;
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_open_helpers(is_wsl: bool) -> &'static [LinuxOpenHelper] {
     if is_wsl {
         &WSL_LINUX_OPEN_HELPERS
@@ -352,7 +352,7 @@ fn linux_open_helpers(is_wsl: bool) -> &'static [LinuxOpenHelper] {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_missing_opener_error(target: LinuxOpenTarget, is_wsl: bool) -> io::Error {
     let subject = match target {
         LinuxOpenTarget::ExternalResource => "open external resources",
@@ -367,7 +367,7 @@ fn linux_missing_opener_error(target: LinuxOpenTarget, is_wsl: bool) -> io::Erro
     io::Error::new(io::ErrorKind::NotFound, message)
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn run_linux_open_with_fallbacks(
     is_wsl: bool,
     target: LinuxOpenTarget,
@@ -398,7 +398,7 @@ fn run_linux_open_with_fallbacks(
     Err(linux_missing_opener_error(target, is_wsl))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn current_linux_is_wsl() -> bool {
     crate::linux_gui_env::LinuxGuiEnvironment::detect().is_wsl
 }
@@ -408,7 +408,7 @@ fn current_linux_is_wsl() -> bool {
     false
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn launch_linux_open_helper_str(helper: LinuxOpenHelper, arg: &str) -> io::Result<()> {
     let mut command = std::process::Command::new(linux_open_helper_program(helper));
     if helper == LinuxOpenHelper::GioOpen {
@@ -418,7 +418,7 @@ fn launch_linux_open_helper_str(helper: LinuxOpenHelper, arg: &str) -> io::Resul
     Ok(())
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn launch_linux_open_helper_os_str(
     helper: LinuxOpenHelper,
     arg: &std::ffi::OsStr,
@@ -431,7 +431,7 @@ fn launch_linux_open_helper_os_str(
     Ok(())
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_open_helper_program(helper: LinuxOpenHelper) -> &'static str {
     match helper {
         LinuxOpenHelper::XdgOpen => "xdg-open",
@@ -456,7 +456,7 @@ fn windows_shell_normalized_path(path: &Path) -> std::path::PathBuf {
     std::path::PathBuf::from(rendered)
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn try_show_file_in_file_manager(path: &Path) -> Result<(), io::Error> {
     let file_uri = file_uri_for_file_manager(path)?;
     let show_items_arg = format!("array:string:{file_uri}");
@@ -479,7 +479,7 @@ fn try_show_file_in_file_manager(path: &Path) -> Result<(), io::Error> {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn file_uri_for_file_manager(path: &Path) -> Result<String, io::Error> {
     use std::os::unix::ffi::OsStrExt;
 
@@ -585,7 +585,7 @@ mod url_policy_tests {
     }
 }
 
-#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(all(test, any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
 mod tests {
     use super::{
         DEFAULT_LINUX_OPEN_HELPERS, LinuxOpenHelper, LinuxOpenTarget, WSL_LINUX_OPEN_HELPERS,

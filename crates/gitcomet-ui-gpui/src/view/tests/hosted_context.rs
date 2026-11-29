@@ -1,7 +1,7 @@
 use super::*;
 use gitcomet_extension_api::{DiffLayout, DiffLineRange, DiffSelectionAction};
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[path = "hosted_context_capture.rs"]
 mod capture;
 

@@ -3,58 +3,58 @@
     reason = "reads /proc for the benchmark memory guard"
 )]
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::env;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::fs::{self, File};
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::os::unix::fs::FileExt;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::process;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::sync::Once;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::thread;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::time::Duration;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const DISABLE_ENV: &str = "GITCOMET_PERF_DISABLE_RAM_GUARD";
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const RSS_LIMIT_PERCENT: u64 = 75;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const RSS_LIMIT_MAX_GIB_ENV: &str = "GITCOMET_PERF_RAM_GUARD_MAX_GIB";
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const DEFAULT_RSS_LIMIT_MAX_KIB: u64 = 8 * 1024 * 1024;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const RSS_LIMIT_DESCRIPTION: &str =
     "smaller of configured GiB cap and 75% of startup available RAM";
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const RSS_LIMIT_TOLERANCE_KIB: u64 = 256 * 1024;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const AS_LIMIT_MULTIPLIER: u64 = 2;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const AS_LIMIT_HEADROOM_KIB: u64 = 2 * 1024 * 1024;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const OVER_LIMIT_POLL_THRESHOLD: u32 = 5;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const PROC_STATUS_BUFFER_LEN: usize = 4096;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 static PROCESS_GUARD: Once = Once::new();
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct BenchmarkRamGuardLimits {
     startup_available_kib: u64,
     rss_limit_kib: u64,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn install_benchmark_process_ram_guard() {
     PROCESS_GUARD.call_once(|| {
         if env_flag(DISABLE_ENV) {
@@ -109,10 +109,10 @@ pub fn install_benchmark_process_ram_guard() {
     });
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub fn install_benchmark_process_ram_guard() {}
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn benchmark_ram_limit_kib() -> Option<u64> {
     if env_flag(DISABLE_ENV) {
         return None;
@@ -121,29 +121,29 @@ pub fn benchmark_ram_limit_kib() -> Option<u64> {
     benchmark_ram_guard_limits().map(|limits| limits.rss_limit_kib)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub fn benchmark_ram_limit_kib() -> Option<u64> {
     None
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn process_rss_kib(pid: u32) -> Option<u64> {
     let status = fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     parse_status_kib(&status, "VmRSS:")
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub fn process_rss_kib(_pid: u32) -> Option<u64> {
     None
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn process_vmsize_kib(pid: u32) -> Option<u64> {
     let status = fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     parse_status_kib(&status, "VmSize:")
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn install_hard_address_space_limit(limits: BenchmarkRamGuardLimits) {
     let desired_limit_bytes =
         desired_address_space_limit_bytes_with_headroom(limits, process_vmsize_kib(process::id()));
@@ -165,7 +165,7 @@ fn install_hard_address_space_limit(limits: BenchmarkRamGuardLimits) {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn desired_address_space_limit_bytes_with_headroom(
     limits: BenchmarkRamGuardLimits,
     current_vmsize_kib: Option<u64>,
@@ -179,7 +179,7 @@ fn desired_address_space_limit_bytes_with_headroom(
     multiplier_limit_bytes.max(headroom_limit_bytes)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn cap_address_space_rlimit(existing: Rlimit, desired_limit_bytes: u64) -> Rlimit {
     let maximum = existing
         .maximum
@@ -190,13 +190,13 @@ fn cap_address_space_rlimit(existing: Rlimit, desired_limit_bytes: u64) -> Rlimi
     Rlimit { current, maximum }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn benchmark_ram_guard_limits() -> Option<BenchmarkRamGuardLimits> {
     let meminfo = fs::read_to_string("/proc/meminfo").ok()?;
     benchmark_ram_guard_limits_from_meminfo(&meminfo, configured_rss_limit_max_kib())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn benchmark_ram_guard_limits_from_meminfo(
     meminfo: &str,
     rss_limit_max_kib: u64,
@@ -211,7 +211,7 @@ fn benchmark_ram_guard_limits_from_meminfo(
     })
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn configured_rss_limit_max_kib() -> u64 {
     env_u64(RSS_LIMIT_MAX_GIB_ENV)
         .and_then(|gib| gib.checked_mul(1024 * 1024))
@@ -219,7 +219,7 @@ fn configured_rss_limit_max_kib() -> u64 {
         .unwrap_or(DEFAULT_RSS_LIMIT_MAX_KIB)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn parse_meminfo_kib(meminfo: &str, key: &str) -> Option<u64> {
     meminfo.lines().find_map(|line| {
         let value = line.strip_prefix(key)?.split_whitespace().next()?;
@@ -227,7 +227,7 @@ fn parse_meminfo_kib(meminfo: &str, key: &str) -> Option<u64> {
     })
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn parse_status_kib(status: &str, key: &str) -> Option<u64> {
     status.lines().find_map(|line| {
         let value = line.strip_prefix(key)?.split_whitespace().next()?;
@@ -235,13 +235,13 @@ fn parse_status_kib(status: &str, key: &str) -> Option<u64> {
     })
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 struct ProcStatusReader {
     status: File,
     buffer: [u8; PROC_STATUS_BUFFER_LEN],
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 impl ProcStatusReader {
     fn new_current_process() -> Option<Self> {
         Some(Self {
@@ -256,13 +256,13 @@ impl ProcStatusReader {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn read_proc_file<'a>(file: &mut File, buffer: &'a mut [u8]) -> Option<&'a [u8]> {
     let read_len = file.read_at(buffer, 0).ok()?;
     (read_len > 0).then_some(&buffer[..read_len])
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn parse_status_kib_bytes(status: &[u8], key: &[u8]) -> Option<u64> {
     status.split(|byte| *byte == b'\n').find_map(|line| {
         let value = line.strip_prefix(key)?;
@@ -285,7 +285,7 @@ fn parse_status_kib_bytes(status: &[u8], key: &[u8]) -> Option<u64> {
         saw_digit.then_some(rss_kib)
     })
 }
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn env_flag(key: &str) -> bool {
     env::var(key)
         .ok()
@@ -294,12 +294,12 @@ fn env_flag(key: &str) -> bool {
         .unwrap_or(false)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn env_u64(key: &str) -> Option<u64> {
     env::var(key).ok()?.trim().parse().ok()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn parse_bool_flag(value: &str) -> bool {
     matches!(
         value.trim().to_ascii_lowercase().as_str(),
@@ -307,7 +307,7 @@ fn parse_bool_flag(value: &str) -> bool {
     )
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod tests {
     use super::*;
 

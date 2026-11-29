@@ -5,7 +5,7 @@
 
 use super::*;
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn desktop_entry_exec_path_arg(exe: &std::path::Path) -> Result<String, String> {
     let Some(exe) = exe.to_str() else {
         return Err(format!(
@@ -30,7 +30,7 @@ fn desktop_entry_exec_path_arg(exe: &std::path::Path) -> Result<String, String> 
     Ok(escaped)
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn should_auto_install_linux_desktop_integration(
     no_desktop_install_flag_present: bool,
     system_desktop_entry_present: bool,
@@ -43,7 +43,7 @@ fn should_auto_install_linux_desktop_integration(
 
 /// The launcher entry for `identity`: GitComet's template with the product's
 /// name, icon, window class, and the running executable.
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn desktop_entry_for_identity(
     template: &str,
     identity: &gitcomet_core::identity::ProductIdentity,
@@ -71,7 +71,7 @@ fn desktop_entry_for_identity(
 }
 
 /// Whether a package (deb, rpm, distro) installed the product's launcher in `$XDG_DATA_DIRS`.
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn system_desktop_entry_present(
     xdg_data_dirs: Option<&std::ffi::OsStr>,
     exists: impl Fn(&std::path::Path) -> bool,
@@ -87,7 +87,7 @@ fn system_desktop_entry_present(
 }
 
 impl GitCometView {
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     pub(in crate::view) fn maybe_auto_install_linux_desktop_integration(
         &mut self,
         cx: &mut gpui::Context<Self>,
@@ -138,7 +138,7 @@ impl GitCometView {
         self.install_linux_desktop_integration(cx);
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     pub(in crate::view) fn install_linux_desktop_integration(
         &mut self,
         cx: &mut gpui::Context<Self>,
@@ -297,10 +297,10 @@ mod tests {
         assert!(!entry.contains("gitcomet"), "{entry}");
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     use super::system_desktop_entry_present;
     use super::{desktop_entry_exec_path_arg, should_auto_install_linux_desktop_integration};
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     use std::ffi::OsStr;
     use std::path::Path;
 
@@ -359,7 +359,7 @@ mod tests {
         ));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn system_entry_is_found_in_xdg_data_dirs() {
         let exists = |path: &Path| path == Path::new("/opt/share/applications/gitcomet.desktop");
@@ -373,7 +373,7 @@ mod tests {
         ));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn system_entry_lookup_defaults_when_xdg_data_dirs_is_unset_or_empty() {
         let exists = |path: &Path| path == Path::new("/usr/share/applications/gitcomet.desktop");
@@ -385,7 +385,7 @@ mod tests {
         ));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn system_entry_lookup_ignores_relative_and_empty_entries() {
         let exists = |path: &Path| path.ends_with("applications/gitcomet.desktop");
@@ -395,7 +395,7 @@ mod tests {
         ));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn window_tests_do_not_install_desktop_integration() {
         // Run in a subprocess so an empty XDG directory and the absent opt-out

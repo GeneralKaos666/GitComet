@@ -477,7 +477,7 @@ fn source_times(metadata: &fs::Metadata) -> io::Result<fs::FileTimes> {
 }
 
 /// Never replace a directory entry created by another process after validation.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "macos"))]
 pub(super) fn rename_exclusive(source: &Path, destination: &Path) -> io::Result<()> {
     rename_exclusive_with(source, destination, |source, destination| {
         rustix::fs::renameat_with(
@@ -495,7 +495,7 @@ pub(super) fn rename_exclusive(source: &Path, destination: &Path) -> io::Result<
 /// after checking the destination is free. Windows of one syscall remain: an
 /// entry renamed over the source between link and unlink, or one created at
 /// the destination before a fallback rename.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "macos"))]
 pub(super) fn rename_exclusive_with(
     source: &Path,
     destination: &Path,
@@ -537,7 +537,7 @@ pub(super) fn rename_exclusive_with(
     fs::rename(source, destination)
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "macos", windows)))]
 pub(super) fn rename_exclusive(source: &Path, destination: &Path) -> io::Result<()> {
     if exists(destination)? {
         return Err(io::Error::new(

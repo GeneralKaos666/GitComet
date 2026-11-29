@@ -296,7 +296,7 @@ impl PopoverHost {
                 | AppMenuAction::Quit
                 | AppMenuAction::CloseWindow,
             ) => None,
-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+            #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
             ContextMenuAction::AppMenu(AppMenuAction::InstallDesktopIntegration) => None,
             ContextMenuAction::PreviewDisableBareMode { .. }
             | ContextMenuAction::Hosted(_)

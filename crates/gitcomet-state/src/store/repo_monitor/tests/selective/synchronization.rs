@@ -243,7 +243,7 @@ fn drain_stop_cancels_pending_acknowledgements() {
     assert!(monitor.rx.try_recv().is_err());
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 #[should_panic(expected = "unexpected refresh while quiet")]
 fn native_quiet_reports_a_refresh_from_an_earlier_edit() {

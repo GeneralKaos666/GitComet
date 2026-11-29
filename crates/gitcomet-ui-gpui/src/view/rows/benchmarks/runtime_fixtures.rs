@@ -659,33 +659,33 @@ fn idle_sample_steps(window: Duration, interval: Duration) -> usize {
     usize::try_from(steps.max(1)).unwrap_or(usize::MAX)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[cfg(any(test, feature = "benchmarks"))]
 fn current_cpu_runtime_ns() -> Option<u64> {
     let schedstat = fs::read("/proc/self/schedstat").ok()?;
     parse_first_u64_ascii_token(&schedstat)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 #[cfg(any(test, feature = "benchmarks"))]
 fn current_cpu_runtime_ns() -> Option<u64> {
     None
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[cfg(any(test, feature = "benchmarks"))]
 fn current_rss_kib() -> Option<u64> {
     let status = fs::read("/proc/self/status").ok()?;
     parse_vmrss_kib(&status)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 #[cfg(any(test, feature = "benchmarks"))]
 fn current_rss_kib() -> Option<u64> {
     None
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[cfg(any(test, feature = "benchmarks"))]
 pub(crate) fn parse_first_u64_ascii_token(bytes: &[u8]) -> Option<u64> {
     let start = bytes.iter().position(u8::is_ascii_digit)?;
@@ -700,7 +700,7 @@ pub(crate) fn parse_first_u64_ascii_token(bytes: &[u8]) -> Option<u64> {
         .ok()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[cfg(any(test, feature = "benchmarks"))]
 pub(crate) fn parse_vmrss_kib(status: &[u8]) -> Option<u64> {
     for line in status.split(|byte| *byte == b'\n') {

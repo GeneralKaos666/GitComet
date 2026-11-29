@@ -238,7 +238,7 @@ fn pack_repo_progress(repos_loaded: usize, repos_total: usize) -> u64 {
     ((repos_total as u64) << 32) | repos_loaded as u64
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn current_rss_kib() -> Option<u64> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
     status.lines().find_map(|line| {
@@ -247,7 +247,7 @@ fn current_rss_kib() -> Option<u64> {
     })
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 fn current_rss_kib() -> Option<u64> {
     None
 }

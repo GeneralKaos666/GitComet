@@ -1,7 +1,7 @@
 use super::extension_view_panels::{click, open_view, shows};
 use super::*;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod capture;
 
 #[gpui::test]

@@ -46,7 +46,7 @@ fn assert_no_preference_persistence_errors(store: &AppStore) {
     );
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn failed_legacy_migration_keeps_preferences_for_later_updates_and_windows() {
     use std::os::fd::AsRawFd;

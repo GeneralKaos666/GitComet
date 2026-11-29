@@ -1,4 +1,4 @@
-#![cfg(all(target_os = "linux", feature = "ui-gpui-runtime"))]
+#![cfg(all(any(target_os = "linux", target_os = "android"), feature = "ui-gpui-runtime"))]
 
 use rustix::pty::{OpenptFlags, ioctl_tiocgptpeer, openpt, unlockpt};
 use std::fs::File;

@@ -1,0 +1,72 @@
+name: Termux native build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["termux-port"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          targets: aarch64-linux-android
+
+      # The GPUI fork is patched in the working tree, not committed here: it is
+      # an external git dependency and the edit is mechanical.
+      - name: Fetch and patch GPUI
+        run: |
+          git clone --depth 1 https://github.com/Havunen/gpui-ce.git ../gpui-ce
+          git -C ../gpui-ce fetch --depth 1 origin f5ea706bf28ba180b2790533b22e1a50990843e9
+          git -C ../gpui-ce checkout f5ea706bf28ba180b2790533b22e1a50990843e9
+          find ../gpui-ce/crates \( -name '*.rs' -o -name Cargo.toml \) \
+            -exec sed -i 's|target_os = "linux"|any(target_os = "linux", target_os = "android")|g' {} +
+
+      - name: Build Termux sysroot
+        run: |
+          sudo mkdir -p /data/data/com.termux/files/usr
+          sudo chown -R "$(id -u):$(id -g)" /data/data/com.termux/files/usr
+          bash scripts/termux/fetch-termux-sysroot.sh /data/data/com.termux/files/usr
+
+      - name: Build GitComet for Termux
+        env:
+          TERMUX_PREFIX: /data/data/com.termux/files/usr
+        run: |
+          ndk_bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          target=aarch64-linux-android
+          linker="$ndk_bin/aarch64-linux-android24-clang"
+
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$linker"
+          export CC_aarch64_linux_android="$linker"
+          export CXX_aarch64_linux_android="$ndk_bin/aarch64-linux-android24-clang++"
+          export AR_aarch64_linux_android="$ndk_bin/llvm-ar"
+          export CFLAGS_aarch64_linux_android="-I$TERMUX_PREFIX/include"
+          export CXXFLAGS_aarch64_linux_android="-I$TERMUX_PREFIX/include"
+          export LDFLAGS_aarch64_linux_android="-L$TERMUX_PREFIX/lib"
+          export PKG_CONFIG_ALLOW_CROSS=1
+          export PKG_CONFIG_PATH="$TERMUX_PREFIX/lib/pkgconfig"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-L $TERMUX_PREFIX/lib -C link-arg=-Wl,-rpath,/data/data/com.termux/files/usr/lib"
+          export CARGO_PROFILE_RELEASE_LTO=off
+          export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+          export CARGO_PROFILE_RELEASE_DEBUG=0
+
+          cargo build --release --target "$target" -p gitcomet -j4
+
+      - name: Strip and package
+        run: |
+          "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" \
+            target/aarch64-linux-android/release/gitcomet
+          tar -czf gitcomet-aarch64-linux-android.tar.gz -C target/aarch64-linux-android/release gitcomet
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gitcomet-termux
+          path: gitcomet-aarch64-linux-android.tar.gz

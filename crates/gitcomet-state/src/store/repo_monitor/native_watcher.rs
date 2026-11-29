@@ -5,7 +5,7 @@ pub(super) enum WatchMode {
     Shallow,
     Recursive,
 }
-pub(super) const WATCH_MODE: WatchMode = if cfg!(target_os = "linux") {
+pub(super) const WATCH_MODE: WatchMode = if cfg!(any(target_os = "linux", target_os = "android")) {
     WatchMode::Shallow
 } else {
     WatchMode::Recursive
@@ -144,7 +144,7 @@ impl MonitorWatcher {
                 watcher,
                 watched: FxHashSet::default(),
             };
-            #[cfg(all(test, target_os = "linux"))]
+            #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
             {
                 result
                     .watcher
@@ -192,7 +192,7 @@ impl MonitorWatcher {
 
     #[cfg(test)]
     pub fn checkpoint(&self) -> Result<NativeCheckpoint, SyncError> {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         {
             // This auxiliary watch shares the repository's single inotify queue.
             self.test_state
@@ -227,7 +227,7 @@ impl MonitorWatcher {
                 replies,
             })
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        #[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "macos", windows)))]
         Err(SyncError::Unavailable("backend has no native checkpoint"))
     }
 

@@ -712,7 +712,7 @@ impl IntervalSummary {
 struct MainThreadCpu {
     #[cfg(target_os = "windows")]
     clock: Option<gitcomet_win32_window_utils::ThreadCpuClock>,
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     tid: Option<u64>,
 }
 
@@ -722,7 +722,7 @@ impl MainThreadCpu {
         Self {
             #[cfg(target_os = "windows")]
             clock: gitcomet_win32_window_utils::ThreadCpuClock::for_current_thread(),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             tid: gitcomet_base::op_trace::current_os_tid(),
         }
     }
@@ -736,13 +736,13 @@ impl MainThreadCpu {
         {
             self.clock.as_ref().and_then(|clock| clock.cpu_time())
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         {
             self.tid
                 .and_then(crate::thread_cpu::thread_cpu_ns)
                 .map(Duration::from_nanos)
         }
-        #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+        #[cfg(not(any(target_os = "windows", any(target_os = "linux", target_os = "android"))))]
         {
             None
         }

@@ -232,13 +232,13 @@ fn thread_tag() -> u32 {
 
 /// The calling thread's kernel id (Linux only).
 pub fn current_os_tid() -> Option<u64> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         // `/proc/thread-self` links to `<pid>/task/<tid>`; no unsafe syscall needed.
         let link = std::fs::read_link("/proc/thread-self").ok()?;
         link.file_name()?.to_str()?.parse().ok()
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         None
     }
@@ -382,7 +382,7 @@ mod tests {
             .iter()
             .find(|t| t.name == "op-trace-worker")
             .expect("worker thread registered");
-        assert_eq!(worker.os_tid.is_some(), cfg!(target_os = "linux"));
+        assert_eq!(worker.os_tid.is_some(), cfg!(any(target_os = "linux", target_os = "android")));
 
         // A consumer that stops draining costs bounded memory, and says so.
         let dropped = drain().dropped;

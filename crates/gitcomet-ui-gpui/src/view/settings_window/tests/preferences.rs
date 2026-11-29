@@ -236,7 +236,7 @@ fn hidden_window_controls_keep_only_close_in_settings_chrome(cx: &mut gpui::Test
 fn linux_settings_window_close_button_closes_only_the_settings_window(
     cx: &mut gpui::TestAppContext,
 ) {
-    if !cfg!(any(target_os = "linux", target_os = "freebsd")) {
+    if !cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")) {
         return;
     }
     let (store, events) = AppStore::new_test(std::sync::Arc::new(TestBackend));

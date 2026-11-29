@@ -6,7 +6,7 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 const LINUX_AUTOMATIC_TERMINALS: &[LinuxAutomaticTerminal] = &[
     LinuxAutomaticTerminal::new("kgx", &["--working-directory"]),
     LinuxAutomaticTerminal::new("ptyxis", &["--working-directory"]),
@@ -187,14 +187,14 @@ impl ExternalTerminalLaunchSpec {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct LinuxAutomaticTerminal {
     program: &'static str,
     args_prefix: &'static [&'static str],
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 impl LinuxAutomaticTerminal {
     const fn new(program: &'static str, args_prefix: &'static [&'static str]) -> Self {
         Self {
@@ -292,7 +292,7 @@ where
         })
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         for candidate in LINUX_AUTOMATIC_TERMINALS {
             if find_executable(candidate.program).is_some() {
@@ -336,7 +336,7 @@ where
     #[cfg(not(any(
         target_os = "macos",
         target_os = "windows",
-        target_os = "linux",
+        any(target_os = "linux", target_os = "android"),
         target_os = "freebsd"
     )))]
     {
@@ -607,7 +607,7 @@ fn find_executable_in_path_with_env(
     None
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 use gitcomet_core::text_utils::shell_single_quote;
 
 #[cfg(target_os = "windows")]
@@ -644,7 +644,7 @@ mod tests {
         dir
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     fn write_executable(dir: &Path, name: &str) -> PathBuf {
         use std::os::unix::fs::PermissionsExt;
 
@@ -911,7 +911,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn shell_single_quote_escapes_single_quotes() {
         assert_eq!(shell_single_quote("a'b"), "'a'\"'\"'b'");
@@ -930,7 +930,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     fn automatic_external_terminal_prefers_first_supported_candidate_on_path() {
         let dir = temp_test_dir("linux-auto");
         write_executable(&dir, "kitty");
@@ -959,7 +959,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     fn automatic_external_terminal_uses_xterm_shell_wrapper_when_needed() {
         let dir = temp_test_dir("linux-xterm");
         write_executable(&dir, "xterm");
@@ -994,7 +994,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     fn automatic_external_terminal_errors_when_no_supported_launcher_exists() {
         let dir = temp_test_dir("linux-none");
         let context = ExternalTerminalLaunchContext {

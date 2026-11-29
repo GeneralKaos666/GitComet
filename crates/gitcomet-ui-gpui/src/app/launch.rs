@@ -980,7 +980,7 @@ pub(crate) fn with_main_window_background(mut options: WindowOptions) -> WindowO
             gpui::WindowsWindowBackground::Opaque
         };
     }
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         options.linux_window_background = if transparent {
             gpui::LinuxWindowBackground::Transparent
@@ -1062,7 +1062,7 @@ pub(crate) fn ensure_graphics_device_available(context: &'static str) -> Result<
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub(crate) fn ensure_graphics_device_available(context: &'static str) -> Result<(), UiLaunchError> {
     let env = crate::linux_gui_env::LinuxGuiEnvironment::detect();
     if env.session_is_gui_capable() {
@@ -1075,7 +1075,7 @@ pub(crate) fn ensure_graphics_device_available(context: &'static str) -> Result<
     ))
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "macos")))]
 pub(crate) fn ensure_graphics_device_available(
     _context: &'static str,
 ) -> Result<(), UiLaunchError> {

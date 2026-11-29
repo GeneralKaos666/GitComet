@@ -421,7 +421,7 @@ fn extension_working_tree_command_refuses_bare_and_rechecks_before_deferred_call
     );
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn capture_frame(
     cx: &mut gpui::HeadlessAppContext,
     handle: gpui::WindowHandle<GitCometView>,
@@ -440,7 +440,7 @@ fn capture_frame(
 }
 
 #[test]
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[ignore = "renders bare mode previews using the native text backend and a GPU"]
 fn bare_mode_visual_capture() {
     let text_system = gpui_platform::current_platform(true).text_system();

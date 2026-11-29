@@ -111,9 +111,9 @@ struct Cookies {
 /// Callback clones retain cookie tombstones until the backend really stops.
 pub(super) struct NativeTestState {
     pub generation: u64,
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     _directory: tempfile::TempDir,
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     pub cookie_root: PathBuf,
     cookies: Mutex<Cookies>,
 }
@@ -121,13 +121,13 @@ pub(super) struct NativeTestState {
 impl NativeTestState {
     pub fn new() -> notify::Result<Self> {
         static NEXT_GENERATION: AtomicU64 = AtomicU64::new(1);
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         let directory = tempfile::tempdir()?;
         Ok(Self {
             generation: NEXT_GENERATION.fetch_add(1, Ordering::Relaxed),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             cookie_root: normalized(&directory.path().canonicalize()?),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             _directory: directory,
             cookies: Mutex::new(Cookies::default()),
         })
@@ -199,7 +199,7 @@ impl NativeTestState {
         let acknowledge = !cfg!(windows) || matches!(event.kind, notify::EventKind::Remove(_));
         event.paths.retain(|path| {
             let owned = cookies.owned.contains(path);
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             let owned = owned || path.starts_with(&self.cookie_root);
             if !owned {
                 return true;

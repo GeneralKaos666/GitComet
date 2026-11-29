@@ -155,7 +155,7 @@ pub(crate) fn unavailable_reason(needs: Needs, ctx: &PaletteContext) -> Option<&
         Needs::RemoteWebPage => ctx.remote_web_page_unavailable,
         Needs::UpdateCheck => (!ctx.update_check).then_some("Update checks are not available here"),
         Needs::MacOs => (!cfg!(target_os = "macos")).then_some("Only available on macOS"),
-        Needs::Linux => (!cfg!(any(target_os = "linux", target_os = "freebsd")))
+        Needs::Linux => (!cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))
             .then_some("Only available on Linux"),
         Needs::GitLfsTool => ctx.git_lfs_missing.then_some(GIT_LFS_MISSING),
         Needs::GitAnnexRepo | Needs::GitAnnexInitialized | Needs::GitAnnexAdjusted => {
@@ -2090,7 +2090,7 @@ mod tests {
         );
         assert_eq!(
             unavailable_reason(Needs::Linux, &ctx).is_none(),
-            cfg!(any(target_os = "linux", target_os = "freebsd"))
+            cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))
         );
         let listed = filtered_commands(true, "")
             .iter()

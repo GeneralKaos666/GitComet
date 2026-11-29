@@ -31,7 +31,7 @@ pub(in crate::view) enum AppMenuAction {
     ShowReflog {
         repo_id: Option<RepoId>,
     },
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     InstallDesktopIntegration,
     Quit,
     CloseWindow,

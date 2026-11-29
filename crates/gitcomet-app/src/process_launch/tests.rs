@@ -44,7 +44,7 @@ fn run_child(scenario: &str) -> ! {
             eprintln!("written after the handoff");
             std::process::exit(0);
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         "stderr-exhausted" => {
             use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
 
@@ -197,7 +197,7 @@ fn startup_failure_is_visible_even_when_the_child_exits_zero() {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn stderr_detachment_failure_does_not_acknowledge_startup() {
     let directory = tempfile::tempdir().unwrap();

@@ -724,7 +724,7 @@ impl RunningMonitor {
     }
     fn settle(&self) -> Settled {
         let started = Instant::now();
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         if !self.callbacks_redirected {
             match self.checkpoint_native(started + SYNC_TIMEOUT) {
                 Ok(_) => {
@@ -903,7 +903,7 @@ impl RunningMonitor {
     #[track_caller]
     fn quiet(&self) {
         let _timing = super::super::test_sync::WaitTiming::new("quiet");
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         if !self.callbacks_redirected && self.native_quiet(Instant::now() + SYNC_TIMEOUT) {
             let result = self.rx.try_recv();
             assert!(
@@ -923,7 +923,7 @@ impl RunningMonitor {
     /// that observes no other native event proves every earlier event was
     /// delivered and drained. Repeats until such a round; false when native
     /// coverage is unavailable and the caller must observe a quiet window.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     fn native_quiet(&self, deadline: Instant) -> bool {
         loop {
             assert!(
@@ -959,7 +959,7 @@ impl Drop for RunningMonitor {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn native_barrier_waits_for_debounced_refresh_without_counting_its_cookie() {
     let (_temp, root) = repository();

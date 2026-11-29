@@ -14,14 +14,14 @@ pub(crate) struct ThreadCpu {
 }
 
 /// Cumulative CPU time of one thread of this process.
-#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "linux", target_os = "android")), allow(dead_code))]
 pub(crate) fn thread_cpu_ns(tid: u64) -> Option<u64> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         parse_schedstat(&std::fs::read_to_string(format!("/proc/self/task/{tid}/schedstat")).ok()?)
             .map(|stat| stat.0)
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         let _ = tid;
         None
@@ -30,7 +30,7 @@ pub(crate) fn thread_cpu_ns(tid: u64) -> Option<u64> {
 
 /// Every live thread of this process with its name and CPU time.
 pub(crate) fn sample_process_threads() -> Vec<ThreadCpu> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let Ok(tasks) = std::fs::read_dir("/proc/self/task") else {
             return Vec::new();
@@ -53,13 +53,13 @@ pub(crate) fn sample_process_threads() -> Vec<ThreadCpu> {
             })
             .collect()
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         Vec::new()
     }
 }
 
-#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "linux", target_os = "android")), allow(dead_code))]
 fn parse_schedstat(text: &str) -> Option<(u64, u64, u64)> {
     let mut fields = text.split_ascii_whitespace().map(str::parse::<u64>);
     Some((
@@ -82,7 +82,7 @@ mod tests {
     /// The worker spins until its own CPU time, not the wall clock, reaches
     /// 30 ms, and the sample is taken once it says so: on a loaded CI box a
     /// thread gets much less CPU than it spends waiting.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     #[test]
     fn a_busy_thread_accumulates_cpu_time_under_its_own_name() {
         let (busy_tx, busy_rx) = std::sync::mpsc::channel();

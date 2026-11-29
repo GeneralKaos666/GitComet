@@ -28,7 +28,7 @@ mod extract_fixtures_mode;
 mod git_root;
 mod launch;
 #[cfg(any(
-    all(target_os = "linux", feature = "ui-gpui-runtime"),
+    all(any(target_os = "linux", target_os = "android"), feature = "ui-gpui-runtime"),
     all(test, feature = "ui-gpui-runtime")
 ))]
 mod linux_wayland_fallback;

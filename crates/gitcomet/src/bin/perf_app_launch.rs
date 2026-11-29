@@ -11,7 +11,7 @@ use std::collections::VecDeque;
 use std::env;
 use std::fs;
 use std::io::{BufRead as _, BufReader, Write as _};
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
@@ -31,7 +31,7 @@ const WAIT_FOR_ACTIVE_REPO_ENV: &str = "GITCOMET_PERF_STARTUP_WAIT_FOR_ACTIVE_RE
 const CLI_USAGE_EXIT_CODE: i32 = 2;
 const ENVIRONMENT_BLOCKER_EXIT_CODE: i32 = 3;
 const ENVIRONMENT_BLOCKER_MARKER: &str = "This is an environment blocker, not a benchmark result.";
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 const APP_LAUNCH_HEADLESS_NOTE: &str = "GPUI headless mode is not a substitute for app_launch because it cannot open the main window or emit comparable first_paint/first_interactive metrics.";
 
 #[global_allocator]
@@ -241,14 +241,14 @@ struct LaunchFixture {
     disable_auto_restore: bool,
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct LinuxDisplaySocketProbe {
     label: &'static str,
     path: PathBuf,
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct LinuxDisplaySocketPlan {
     probes: Vec<LinuxDisplaySocketProbe>,
@@ -920,7 +920,7 @@ fn format_stderr_tail(lines: &[String]) -> String {
 }
 
 fn linux_display_preflight_blocker(bench: &str) -> Option<String> {
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         let plan = linux_display_socket_plan_from_env();
         if plan.probes.is_empty() {
@@ -947,14 +947,14 @@ fn linux_display_preflight_blocker(bench: &str) -> Option<String> {
         ))
     }
 
-    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    #[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
     {
         let _ = bench;
         None
     }
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn format_linux_display_discovery_blocker(bench: &str, issues: &[String]) -> String {
     let reason = if issues.is_empty() {
         "Neither WAYLAND_DISPLAY nor DISPLAY resolved to a usable local compositor/X11 endpoint on this runner.".to_string()
@@ -974,7 +974,7 @@ fn format_linux_display_discovery_blocker(bench: &str, issues: &[String]) -> Str
     )
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn format_linux_display_socket_probe_blocker(
     bench: &str,
     failures: &[String],
@@ -999,7 +999,7 @@ fn format_linux_display_socket_probe_blocker(
     )
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_display_socket_plan_from_env() -> LinuxDisplaySocketPlan {
     linux_display_socket_plan(
         env::var("WAYLAND_DISPLAY").ok().as_deref(),
@@ -1008,7 +1008,7 @@ fn linux_display_socket_plan_from_env() -> LinuxDisplaySocketPlan {
     )
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_display_socket_plan(
     wayland_display: Option<&str>,
     xdg_runtime_dir: Option<&str>,
@@ -1047,7 +1047,7 @@ fn linux_display_socket_plan(
     plan
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_wayland_socket_path(
     wayland_display: Option<&str>,
     xdg_runtime_dir: Option<&str>,
@@ -1070,13 +1070,13 @@ fn linux_wayland_socket_path(
     Some(Path::new(xdg_runtime_dir).join(path))
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn linux_x11_socket_path(display: Option<&str>) -> Option<PathBuf> {
     let display_number = local_x11_display_number(display?)?;
     Some(PathBuf::from(format!("/tmp/.X11-unix/X{display_number}")))
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn local_x11_display_number(display: &str) -> Option<&str> {
     let display = display.trim();
     let local = if let Some(rest) = display.strip_prefix(':') {
@@ -1095,7 +1095,7 @@ fn local_x11_display_number(display: &str) -> Option<&str> {
     Some(display_number)
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn format_linux_display_environment_blocker(
     bench: &str,
     stage: &str,
@@ -1114,7 +1114,7 @@ fn format_linux_display_environment_blocker(
     ))
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn is_linux_display_launch_failure(stderr_tail: &[String]) -> bool {
     let combined = stderr_tail.join("\n").to_ascii_lowercase();
     [
@@ -1135,12 +1135,12 @@ fn detect_linux_display_environment_blocker(
     stage: &str,
     stderr_tail: &[String],
 ) -> Option<String> {
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         format_linux_display_environment_blocker(bench, stage, stderr_tail)
     }
 
-    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    #[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
     {
         let _ = (bench, stage, stderr_tail);
         None
@@ -1148,8 +1148,8 @@ fn detect_linux_display_environment_blocker(
 }
 
 #[cfg(all(
-    any(test, target_os = "linux", target_os = "freebsd"),
-    any(target_os = "linux", target_os = "freebsd")
+    any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+    any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")
 ))]
 fn linux_display_environment_snapshot() -> String {
     [
@@ -1162,15 +1162,15 @@ fn linux_display_environment_snapshot() -> String {
 }
 
 #[cfg(all(
-    any(test, target_os = "linux", target_os = "freebsd"),
-    not(any(target_os = "linux", target_os = "freebsd"))
+    any(test, any(target_os = "linux", target_os = "android"), target_os = "freebsd"),
+    not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))
 ))]
 fn linux_display_environment_snapshot() -> String {
     "DISPLAY=<unsupported>, WAYLAND_DISPLAY=<unsupported>, XDG_RUNTIME_DIR=<unsupported>, XAUTHORITY=<unsupported>"
         .to_string()
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn format_env_var(key: &str) -> String {
     match env::var_os(key) {
         Some(value) if value.is_empty() => format!("{key}=<empty>"),

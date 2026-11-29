@@ -189,7 +189,7 @@ fn unique_temp_dir(prefix: &str) -> tempfile::TempDir {
 /// has already returned to userspace, so a write performed *before* `watch()` can still be
 /// delivered a few hundred microseconds *after* the watch is live. Tests that assert on what a
 /// watch delivers must drain that setup residue first, or they flake under load.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn drain_until_quiet(
     rx: &mpsc::Receiver<notify::Event>,
     quiet: Duration,
@@ -742,7 +742,7 @@ fn watched_event_kinds_exclude_read_access_but_keep_close_write() {
     assert!(WATCHED_EVENT_KINDS.contains(EventKindMask::CORE));
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn watcher_does_not_deliver_events_for_reads_of_watched_files() {
     // Regression: the default notify config asks inotify for IN_OPEN and
@@ -808,7 +808,7 @@ fn watcher_does_not_deliver_events_for_reads_of_watched_files() {
     );
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn gitignore_change_reinit_unwatches_newly_ignored_dir() {
     // Regression test: when a directory becomes gitignored at runtime, the monitor must

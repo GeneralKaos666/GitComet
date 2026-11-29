@@ -571,7 +571,7 @@ fn git_mergetool_resolves_overlapping_conflict() {
 /// exited 0 as soon as the child spawned, so git (trusting the exit code)
 /// staged the file with its markers while the child, here without an X
 /// server, failed and resolved nothing.
-#[cfg(all(target_os = "linux", feature = "ui-gpui-runtime"))]
+#[cfg(all(any(target_os = "linux", target_os = "android"), feature = "ui-gpui-runtime"))]
 #[test]
 fn git_mergetool_gui_x11_fallback_reports_the_relaunched_tools_failure() {
     let tmp = tempfile::tempdir().unwrap();

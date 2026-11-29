@@ -391,7 +391,7 @@ fn reviewed_family_png_goldens() {
             expected.dimensions(),
             "{family} dimensions"
         );
-        if cfg!(all(target_os = "linux", target_arch = "x86_64")) && actual != expected {
+        if cfg!(all(any(target_os = "linux", target_os = "android"), target_arch = "x86_64")) && actual != expected {
             let failed = root.join("../../../target/mermaid-golden-failures");
             std::fs::create_dir_all(&failed).unwrap();
             actual

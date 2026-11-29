@@ -107,9 +107,21 @@ authors = ["AutoExplore Oy <info@autoexplore.ai>"]
 repository = "https://github.com/Auto-Explore/GitComet"
 rust-version = "1.100.0"
 
+# Local GPUI fork patched for Termux/Android (cfg(target_os = "linux") widened).
+[patch."https://github.com/Havunen/gpui-ce.git"]
+gpui-ce = { path = "../gpui-ce/crates/gpui" }
+gpui_ce_platform = { path = "../gpui-ce/crates/gpui_platform" }
+gpui_ce_wgpu = { path = "../gpui-ce/crates/gpui_wgpu" }
+gpui_ce_parley = { path = "../gpui-ce/crates/gpui_ce_parley" }
+gpui_ce_render = { path = "../gpui-ce/crates/gpui_render" }
+gpui_ce_shared_string = { path = "../gpui-ce/crates/gpui_shared_string" }
+gpui_ce_sum_tree = { path = "../gpui-ce/crates/gpui_sum_tree" }
+
 [patch.crates-io]
 # block 0.1.6 has no released fix for its uninhabited extern class static.
 block = { path = "vendor/block" }
+# bionic has no shm_open; memfd is the only path on Android.
+wayland-cursor = { path = "third_party/wayland-cursor" }
 
 [workspace.dependencies]
 # Internal crates

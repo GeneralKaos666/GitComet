@@ -69,7 +69,7 @@ fn recovery_keeps_the_newer_crash_after_acknowledging_the_older_one() {
     assert!(find_next().is_none());
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn recovery_prefills_fault_details_from_an_os_record_and_keeps_them_on_relaunch() {
     use crate::crashlog::native::NativeFault;

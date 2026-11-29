@@ -1372,7 +1372,7 @@ impl GitCometView {
             view.push_toast(components::ToastKind::Warning, reason.to_string(), cx);
         }
 
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
         view.maybe_auto_install_linux_desktop_integration(cx);
 
         view.drive_focused_mergetool_bootstrap();

@@ -135,7 +135,7 @@ pub(in crate::view) enum RootRequest {
         dismissed_filesystem_prompt: Option<u64>,
     },
     FilesystemDialogDisplaced(u64),
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     InstallLinuxDesktopIntegration,
     Toast(components::ToastKind, String),
     CopyCommitSha(CommitId),
@@ -281,7 +281,7 @@ impl GitCometView {
             RootRequest::FilesystemDialogDisplaced(prompt_id) => {
                 self.filesystem_dialog_displaced(prompt_id, cx)
             }
-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+            #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
             RootRequest::InstallLinuxDesktopIntegration => {
                 self.install_linux_desktop_integration(cx)
             }

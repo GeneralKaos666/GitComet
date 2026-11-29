@@ -332,7 +332,7 @@ fn replacement_reconciles_all_state(ignore_trigger: bool, recovery: bool) {
 }
 
 #[test]
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn coverage_only_replacement_refreshes_all_state() {
     replacement_reconciles_all_state(false, false);
 }

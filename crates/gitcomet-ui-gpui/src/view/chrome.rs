@@ -548,7 +548,7 @@ impl Render for TitleBarView {
         let control_layout = crate::kit::window_chrome::controls::resolve_visibility(
             crate::kit::window_chrome::controls::current(cx).mode,
             cx.button_layout(),
-            cfg!(any(target_os = "linux", target_os = "freebsd")),
+            cfg!(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")),
             window.window_decorations(),
             is_maximized,
         );

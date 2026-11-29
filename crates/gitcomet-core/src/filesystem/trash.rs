@@ -9,7 +9,7 @@ pub(super) struct Receipt {
     pub info: PathBuf,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub(super) fn prepare(source: &Path) -> io::Result<Receipt> {
     let data = std::env::var_os("XDG_DATA_HOME")
         .filter(|v| !v.is_empty())
@@ -20,7 +20,7 @@ pub(super) fn prepare(source: &Path) -> io::Result<Receipt> {
     prepare_in(source, &data.join("Trash"))
 }
 
-#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), windows, target_os = "macos")))]
 pub(super) fn prepare(_source: &Path) -> io::Result<Receipt> {
     Err(io::Error::new(
         io::ErrorKind::Unsupported,
@@ -28,7 +28,7 @@ pub(super) fn prepare(_source: &Path) -> io::Result<Receipt> {
     ))
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 pub(super) fn prepare_in(source: &Path, root: &Path) -> io::Result<Receipt> {
     for directory in [root.to_path_buf(), root.join("files"), root.join("info")] {
         crate::fs_utils::ensure_private_dir(&directory)?;

@@ -890,7 +890,7 @@ fn wrapped_background_results_cannot_overwrite_edits_or_changed_line_indices(
 }
 
 /// Exercise the platform's actual font shaper without opening a desktop window.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn wrapped_real_font_typing_is_stable_at_normal_and_enlarged_scale() {
     let platform = gpui_platform::current_platform(true);

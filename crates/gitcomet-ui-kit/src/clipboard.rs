@@ -22,7 +22,7 @@ pub enum CopySource {
 }
 
 impl CopySource {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     fn as_str(self) -> &'static str {
         match self {
             Self::CommitDetailsDiff => "commit-details-diff",
@@ -45,12 +45,12 @@ impl CopySource {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn copy_diagnostics_enabled() -> bool {
     crate::ui_runtime::current().uses_clipboard_diagnostics()
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ClipboardBackend {
     Gpui,
@@ -60,7 +60,7 @@ enum ClipboardBackend {
 pub fn write_text(cx: &mut gpui::App, text: String, source: CopySource) {
     FILE_CLIPBOARD.with(|owned| owned.borrow_mut().take());
     bump_files_revision();
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let backend = clipboard_backend();
         write_copy_diagnostic(source, text.len(), backend);
@@ -69,7 +69,7 @@ pub fn write_text(cx: &mut gpui::App, text: String, source: CopySource) {
             return;
         }
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     let _ = source;
     cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
 }
@@ -131,7 +131,7 @@ pub fn write_files_owned<T: 'static>(
     let item = gpui::ClipboardItem {
         entries: vec![gpui::ClipboardEntry::Files(files.clone())],
     };
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     if clipboard_backend() == ClipboardBackend::X11 {
         if let Err(error) = gpui_platform::write_files_to_x11_clipboard(&files) {
             eprintln!("Could not copy files: {error}");
@@ -140,7 +140,7 @@ pub fn write_files_owned<T: 'static>(
     } else {
         cx.write_to_clipboard(item.clone());
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     cx.write_to_clipboard(item.clone());
     FILE_CLIPBOARD.with(|owned| {
         *owned.borrow_mut() = Some((
@@ -159,7 +159,7 @@ pub fn write_files_owned<T: 'static>(
 pub fn read_files<T: 'static>(cx: &gpui::Context<T>) -> Option<FilePayload> {
     #[cfg(any(test, feature = "test-support"))]
     FILE_CLIPBOARD_READS.with(|reads| reads.set(reads.get() + 1));
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     let item = if clipboard_backend() == ClipboardBackend::X11 {
         gpui_platform::read_files_from_x11_clipboard().map(|files| gpui::ClipboardItem {
             entries: vec![gpui::ClipboardEntry::Files(files)],
@@ -167,7 +167,7 @@ pub fn read_files<T: 'static>(cx: &gpui::Context<T>) -> Option<FilePayload> {
     } else {
         cx.read_from_clipboard()
     };
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     let item = cx.read_from_clipboard();
     FILE_CLIPBOARD.with(|owned| {
         let mut owned = owned.borrow_mut();
@@ -306,7 +306,7 @@ pub fn read_image<T: 'static>(cx: &gpui::Context<T>) -> Option<gpui::Image> {
         })
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 fn select_clipboard_backend(
     is_wsl: bool,
     wayland_available: bool,
@@ -323,7 +323,7 @@ fn select_clipboard_backend(
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn clipboard_backend() -> ClipboardBackend {
     if !copy_diagnostics_enabled() {
         return ClipboardBackend::Gpui;
@@ -336,7 +336,7 @@ fn clipboard_backend() -> ClipboardBackend {
     )
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn write_copy_diagnostic(source: CopySource, text_len: usize, backend: ClipboardBackend) {
     if !copy_diagnostics_enabled() {
         return;
@@ -349,7 +349,7 @@ fn write_copy_diagnostic(source: CopySource, text_len: usize, backend: Clipboard
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn write_copy_diagnostic_inner(
     source: CopySource,
     text_len: usize,
@@ -382,7 +382,7 @@ fn write_copy_diagnostic_inner(
     )
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn env_value(name: &str) -> String {
     std::env::var(name)
         .ok()
@@ -390,7 +390,7 @@ fn env_value(name: &str) -> String {
         .unwrap_or_else(|| "<unset>".to_string())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn write_text_to_x11(text: &str) {
     thread_local! {
         static X11_CLIPBOARD: std::cell::RefCell<Option<x11_clipboard::Clipboard>> =
@@ -417,7 +417,7 @@ fn write_text_to_x11(text: &str) {
     }
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 fn replace_clipboard_owner<Clipboard, Error>(
     active: &mut Option<Clipboard>,
     create: impl FnOnce() -> Result<Clipboard, Error>,
@@ -434,14 +434,14 @@ mod tests {
     use super::{
         ClipboardBackend, PasteReceipt, replace_clipboard_owner, select_clipboard_backend,
     };
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     use super::{clipboard_backend, copy_diagnostics_enabled};
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     use crate::ui_runtime::{UiRuntime, with_override};
 
     /// The switch is the runtime, not `cfg(test)`, which a dependent's tests
     /// never see: deterministic runs neither probe the desktop nor log.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     #[test]
     fn only_live_runs_probe_the_platform_clipboard_or_log_copies() {
         with_override(UiRuntime::deterministic(), || {

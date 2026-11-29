@@ -471,14 +471,14 @@ pub(super) fn process_group_has_live_member(pgid: rustix::process::Pid) -> bool 
         return false;
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         // Without `/proc` to separate zombies from running members, the signal
         // probe is all we have.
         proc_process_group_has_live_member(pgid.as_raw_nonzero().get()).unwrap_or(true)
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         true
     }
@@ -488,7 +488,7 @@ pub(super) fn process_group_has_live_member(pgid: rustix::process::Pid) -> bool 
 /// when the group is not represented in `/proc` at all, so the caller keeps
 /// trusting the signal probe rather than declaring a group finished that an
 /// unreadable, filtered, or racing `/proc` merely failed to show.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub(super) fn proc_process_group_has_live_member(pgid: i32) -> Option<bool> {
     let mut saw_member = false;
     for entry in std::fs::read_dir("/proc").ok()?.flatten() {
@@ -515,7 +515,7 @@ pub(super) fn proc_process_group_has_live_member(pgid: i32) -> Option<bool> {
 }
 
 /// Read the process state and process-group id out of `/proc/<pid>/stat`.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub(super) fn proc_process_state_and_group(pid: i32) -> Option<(char, i32)> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     // `pid (comm) state ppid pgrp ...`, where `comm` may itself contain spaces

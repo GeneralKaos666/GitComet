@@ -366,7 +366,7 @@ impl GitCometView {
             Command::Hide => cx.defer(|cx| cx.hide()),
             Command::HideOthers => cx.defer(|cx| cx.hide_other_apps()),
             Command::InstallDesktopIntegration => {
-                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+                #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
                 self.install_linux_desktop_integration(cx);
             }
             Command::ToggleSidebar => {

@@ -173,7 +173,7 @@ fn window_system(handle: Option<RawWindowHandle>) -> Option<&'static str> {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn graphics_backend(window: &Window) -> Option<String> {
     use gpui_wgpu::{WgpuBackend, WgpuContextHandle, wgpu};
     let context = WgpuContextHandle::from_window(window)?;
@@ -184,7 +184,7 @@ fn graphics_backend(window: &Window) -> Option<String> {
     })
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "windows")))]
 fn graphics_backend(window: &Window) -> Option<String> {
     match HasWindowHandle::window_handle(window).ok()?.as_raw() {
         RawWindowHandle::Win32(_) => Some("DirectX 11".into()),

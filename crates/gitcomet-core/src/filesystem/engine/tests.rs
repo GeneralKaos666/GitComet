@@ -298,7 +298,7 @@ fn repository_saves_recheck_symlinks_when_the_queued_request_executes() {
 
 /// Filesystems that reject the no-replace flag itself (NFS, 9p, FUSE without
 /// rename2) answer EINVAL; every save and explorer move failed there.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "macos"))]
 #[test]
 fn exclusive_rename_without_kernel_no_replace_still_refuses_to_replace() {
     let unsupported = |_: &Path, _: &Path| Err(rustix::io::Errno::INVAL);
@@ -459,7 +459,7 @@ fn recovery_content_validation_ignores_only_service_owned_ancestors() {
     assert!(protect_contents(&recovery, true, &cancellation).is_err());
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn deletion_and_outbound_cleanup_use_repository_recovery_on_another_filesystem() {
     use std::os::unix::fs::MetadataExt;
@@ -1437,7 +1437,7 @@ fn cancelled_or_receiver_owned_transfers_never_remove_sources() {
     assert_eq!(fs::read(file).unwrap(), b"data");
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn cross_filesystem_move_and_its_undo_redo_preserve_bytes() {
     use std::os::unix::fs::MetadataExt;
@@ -1810,7 +1810,7 @@ fn journal_storage_resolves_a_git_file_to_its_directory() {
     assert_eq!(operation_areas_under(&worktree), Vec::<PathBuf>::new());
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn journal_storage_skips_cross_volume_candidates() {
     use std::os::unix::fs::MetadataExt;

@@ -112,7 +112,7 @@ fn staging_in_other_worktree_refreshes_dirty_status() {
     assert_eq!(builds.load(Ordering::Relaxed), 1);
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn recreated_newly_ignored_directory_keeps_native_coverage() {
     let (_temp, root) = repository();
@@ -604,7 +604,7 @@ fn watched_folders_can_be_renamed_and_recreated() {
     );
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn incremental_directory_limit_warns_and_recovers() {
     let (_temp, root) = repository();

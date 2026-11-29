@@ -109,7 +109,7 @@ impl ExternalEditorDetectionEnv {
             }
         }
 
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
         {
             application_dirs.push(PathBuf::from("/usr/share/applications"));
             application_dirs.push(PathBuf::from("/opt"));
@@ -1013,7 +1013,7 @@ fn detect_macos_app_bundles(
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn detect_linux_desktop_editors(
     env: &ExternalEditorDetectionEnv,
     editors: &mut Vec<DetectedExternalEditor>,
@@ -1068,7 +1068,7 @@ fn detect_linux_desktop_editors(
     }
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
 fn detect_linux_desktop_editors(
     _env: &ExternalEditorDetectionEnv,
     _editors: &mut Vec<DetectedExternalEditor>,
@@ -1076,7 +1076,7 @@ fn detect_linux_desktop_editors(
 ) {
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn parse_desktop_file_exec(path: &std::path::Path) -> Option<String> {
     let content = std::fs::read_to_string(path).ok()?;
     let mut in_desktop_entry = false;
@@ -1099,7 +1099,7 @@ fn parse_desktop_file_exec(path: &std::path::Path) -> Option<String> {
     None
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn desktop_exec_first_token(raw: &str) -> String {
     let mut result = String::new();
     let mut chars = raw.chars().peekable();

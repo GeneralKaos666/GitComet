@@ -1,8 +1,8 @@
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use crate::cli::{AppMode, exit_code};
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), test))]
 use gitcomet_core::platform::detect_is_wsl;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use gitcomet_core::platform::read_linux_osrelease;
 
 const WL_COMPOSITOR_MIN_VERSION: u32 = 3;
@@ -11,9 +11,9 @@ const WL_SEAT_MIN_VERSION: u32 = 5;
 const WL_OUTPUT_MIN_VERSION: u32 = 2;
 const XDG_WM_BASE_MIN_VERSION: u32 = 1;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const LINUX_X11_RELAUNCH_ENV: &str = "GITCOMET_SKIP_LINUX_X11_RELAUNCH";
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const LINUX_X11_FALLBACK_DISABLE_ENV: &str = "GITCOMET_DISABLE_LINUX_X11_FALLBACK";
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -26,7 +26,7 @@ struct LinuxGuiLaunchEnvironment {
 }
 
 impl LinuxGuiLaunchEnvironment {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     fn detect() -> Self {
         Self {
             is_wsl: detect_is_wsl(
@@ -88,9 +88,9 @@ struct WaylandAdvertisedGlobal {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum WaylandPreflightError {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     Connection(String),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     Registry(String),
     MissingGlobal {
         interface: &'static str,
@@ -106,14 +106,14 @@ enum WaylandPreflightError {
 impl std::fmt::Display for WaylandPreflightError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             Self::Connection(err) => {
                 write!(
                     f,
                     "failed to connect to the advertised Wayland compositor: {err}"
                 )
             }
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             Self::Registry(err) => {
                 write!(f, "failed to read the Wayland global registry: {err}")
             }
@@ -139,7 +139,7 @@ impl std::fmt::Display for WaylandPreflightError {
 
 impl std::error::Error for WaylandPreflightError {}
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub(crate) fn maybe_relaunch_with_linux_x11_fallback(mode: &AppMode) -> Option<i32> {
     let env = LinuxGuiLaunchEnvironment::detect();
     let mode_uses_gpui = app_mode_uses_gpui(mode);
@@ -164,7 +164,7 @@ pub(crate) fn maybe_relaunch_with_linux_x11_fallback(mode: &AppMode) -> Option<i
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn app_mode_uses_gpui(mode: &AppMode) -> bool {
     match mode {
         AppMode::Browser { .. } => true,
@@ -176,7 +176,7 @@ fn app_mode_uses_gpui(mode: &AppMode) -> bool {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn relaunch_under_x11_fallback() -> i32 {
     use std::io::Write as _;
     use std::os::unix::process::CommandExt as _;
@@ -208,7 +208,7 @@ fn relaunch_under_x11_fallback() -> i32 {
     exit_code::ERROR
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn env_var_is_non_empty(name: &str) -> bool {
     std::env::var_os(name).is_some_and(|value| !value.is_empty())
 }
@@ -271,11 +271,11 @@ fn require_all_wayland_globals_at_least(
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[derive(Default)]
 struct WaylandPreflightState;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 impl
     wayland_client::Dispatch<
         wayland_client::protocol::wl_registry::WlRegistry,
@@ -293,7 +293,7 @@ impl
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn linux_wayland_preflight() -> Result<(), WaylandPreflightError> {
     let connection = wayland_client::Connection::connect_to_env()
         .map_err(|err| WaylandPreflightError::Connection(err.to_string()))?;

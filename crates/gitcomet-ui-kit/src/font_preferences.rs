@@ -13,7 +13,7 @@ const LEGACY_EDITOR_MONOSPACE_FONT_FAMILY: &str = "monospace";
 static FONT_OPTION_CATALOG: OnceLock<FontOptionCatalog> = OnceLock::new();
 static SYSTEM_FONT_CATALOG: OnceLock<SystemFontCatalog> = OnceLock::new();
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 const SYSTEM_UI_FONT_CANDIDATES: &[&str] = &[
     "Noto Sans",
     "Cantarell",
@@ -290,7 +290,7 @@ fn normalize_font_family(candidate: Option<&str>, options: &[String]) -> Option<
         .map(ToOwned::to_owned)
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn first_matching_font_family(options: &[String], candidates: &[&str]) -> Option<String> {
     candidates.iter().find_map(|candidate| {
         options
@@ -309,20 +309,20 @@ fn resolve_applied_font_family(selection: &str, resolved_system_ui_family: &str)
 }
 
 fn resolved_system_ui_font_family(_options: &[String]) -> String {
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     {
         first_matching_font_family(_options, SYSTEM_UI_FONT_CANDIDATES)
             .or_else(|| first_installed_non_bundled_font_family(_options))
             .unwrap_or_else(|| DEFAULT_UI_FONT_FAMILY.to_string())
     }
 
-    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    #[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
     {
         UI_SYSTEM_FONT_FAMILY.to_string()
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn first_installed_non_bundled_font_family(options: &[String]) -> Option<String> {
     options
         .iter()
@@ -330,7 +330,7 @@ fn first_installed_non_bundled_font_family(options: &[String]) -> Option<String>
         .cloned()
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn is_special_font_family(font_family: &str) -> bool {
     font_family == UI_SYSTEM_FONT_FAMILY
 }
@@ -344,12 +344,12 @@ fn is_bundled_font_family(font_family: &str) -> bool {
     )
 }
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+#[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
 fn should_resolve_system_ui_font(selection: &str) -> bool {
     selection == UI_SYSTEM_FONT_FAMILY
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
 fn should_resolve_system_ui_font(_selection: &str) -> bool {
     false
 }
@@ -421,7 +421,7 @@ fn font_option_catalog(window: &Window) -> &'static FontOptionCatalog {
 mod tests {
     use super::*;
 
-    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    #[cfg(not(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd")))]
     #[test]
     fn native_system_font_startup_does_not_enumerate_installed_fonts() {
         for (ui, editor) in [
@@ -596,7 +596,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn resolved_system_ui_font_family_prefers_real_linux_ui_fonts() {
         let options = vec![
@@ -611,7 +611,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn resolved_system_ui_font_family_skips_bundled_fonts_when_falling_back() {
         let options = vec![
@@ -627,7 +627,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     #[test]
     fn applied_ui_font_family_maps_system_token_to_resolved_linux_font() {
         assert_eq!(

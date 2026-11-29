@@ -2450,7 +2450,7 @@ impl PopoverHost {
         }
     }
 
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[cfg(any(any(target_os = "linux", target_os = "android"), target_os = "freebsd"))]
     pub(super) fn install_linux_desktop_integration(&mut self, cx: &mut gpui::Context<Self>) {
         let _ = self
             .root_view

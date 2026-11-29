@@ -555,7 +555,7 @@ fn rename_destination_at_commit_reads_quoted_names() {
 /// A name that is not UTF-8 resolves as the bytes it is, and a rename beside
 /// it in the same commit resolves too. Not on macOS, whose file system takes
 /// only UTF-8 names.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn rename_destination_at_commit_reads_names_that_are_not_utf8() {
     use std::ffi::OsStr;
